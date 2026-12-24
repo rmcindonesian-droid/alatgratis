@@ -8,7 +8,8 @@ const SLOT = {
   sponsorAtas: null,
   sponsorTengah: null,
   sponsorBawah: null,
-  // Link afiliasi resmi (mis. Program Afiliasi Penjual Shopee) — label Afiliasi wajib.
+  // Slot afiliasi terisi promosi sendiri (CAMOU/Chattaja) langsung di HTML
+  // tiap halaman — tetap tampil walau JavaScript mati. Jangan ditimpa dari sini.
   afiliasi: null,
   // AdSense: isi client+slot setelah disetujui Google, lalu muat skrip resmi di halaman.
   adsenseClient: '',
@@ -84,6 +85,8 @@ function bingkaiAdsterra(jenis) {
 function pasangSlot() {
   const peta = { atas: SLOT.sponsorAtas, tengah: SLOT.sponsorTengah, bawah: SLOT.sponsorBawah, afiliasi: SLOT.afiliasi };
   $$('.slot-iklan[data-slot]').forEach(el => {
+    // Promosi sendiri sudah tertulis lengkap di HTML; jangan ditimpa/dihapus.
+    if (el.classList.contains('promo-sendiri')) return;
     if (['atas', 'tengah', 'bawah'].includes(el.dataset.slot)) {
       el.innerHTML = '<span class="label">Sponsor</span>';
       el.appendChild(bingkaiAdsterra(el.dataset.slot === 'tengah' ? 'native' : el.dataset.slot));
