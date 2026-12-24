@@ -45,12 +45,12 @@ header.site{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);ba
 section.blok{padding:34px 0}
 section.blok h2{font-size:1.7rem;margin:0 0 12px;letter-spacing:-.01em}
 .duo{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.panel{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
 .panel h2,.panel h3{margin-top:0}
 .langkah{counter-reset:l;list-style:none;padding:0;margin:0;display:grid;gap:14px}
 .langkah li{display:flex;gap:13px;align-items:flex-start}
 .langkah li::before{counter-increment:l;content:counter(l);flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--violet),var(--teal))}
-.slot-iklan{border:1.5px dashed #c9b8ff;background:linear-gradient(135deg,#f6f1ff,#eefbf8);border-radius:var(--radius);padding:18px;text-align:center;color:var(--muted)}
+.slot-iklan{position:relative;z-index:0;isolation:isolate;border:1.5px dashed #c9b8ff;background:linear-gradient(135deg,#f6f1ff,#eefbf8);border-radius:var(--radius);padding:18px;text-align:center;color:var(--muted)}
 .slot-iklan .label{display:inline-block;font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--violet)}
 .slot-iklan strong{display:block;color:var(--ink);font-size:1.05rem;margin:8px 0 4px}
 .slot-iklan p{margin:0;font-size:.94rem}
@@ -69,21 +69,26 @@ footer.site a{color:#fff}
 .alat-hero p{color:var(--muted);max-width:760px;margin:0}
 .crumb{font-size:.92rem;font-weight:700}
 .kerja{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:24px 0;align-items:start}
-.drop{border:2.2px dashed #b9c8e8;border-radius:var(--radius);background:#fbfcff;padding:30px 18px;text-align:center;cursor:pointer;transition:.15s}
+/* label.drop: ketukan membuka pemilih berkas secara native (for="berkas"),
+   tidak bergantung JavaScript dan tidak boleh tertutup slot iklan. */
+.drop{display:block;position:relative;z-index:2;border:2.2px dashed #b9c8e8;border-radius:var(--radius);background:#fbfcff;padding:30px 18px;text-align:center;cursor:pointer;transition:.15s;touch-action:manipulation;-webkit-tap-highlight-color:rgba(108,61,244,.15);user-select:none;-webkit-user-select:none}
 .drop:hover,.drop.serak{border-color:var(--violet);background:#f3efff;transform:scale(1.01)}
+.drop:focus-visible{outline:3px solid #ddd2ff;outline-offset:2px;border-color:var(--violet)}
 .drop .besar{font-size:42px;display:block;animation:bob 2.6s ease-in-out infinite}
 .drop strong{display:block;font-size:1.08rem;margin:6px 0 2px}
 .drop span{color:var(--muted);font-size:.93rem}
-input[type=file].sembunyi{display:none}
+/* Jangan display:none — sebagian browser HP menolak membuka pemilih berkas
+   untuk input yang display:none. Sembunyikan visual saja, tetap bisa diaktifkan label. */
+input[type=file].sembunyi{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 label.f{display:block;font-weight:750;margin:16px 0 6px}
 select,input[type=text],input[type=number],input[type=url],textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:13px;font:inherit;background:#fff;color:var(--ink)}
 select:focus,input:focus,textarea:focus{outline:3px solid #ddd2ff;border-color:var(--violet)}
 input[type=range]{width:100%;accent-color:var(--violet)}
 .baris{display:flex;gap:12px;flex-wrap:wrap}.baris>*{flex:1;min-width:130px}
 .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:750;cursor:pointer;font:inherit}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:750;cursor:pointer;font:inherit;touch-action:manipulation}
 .chip.pilih{background:var(--violet);color:#fff;border-color:var(--violet)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:850;border-radius:999px;padding:13px 24px;color:#fff;background:linear-gradient(92deg,var(--violet),var(--pink));box-shadow:0 10px 24px rgba(108,61,244,.32);transition:transform .14s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:850;border-radius:999px;padding:13px 24px;color:#fff;background:linear-gradient(92deg,var(--violet),var(--pink));box-shadow:0 10px 24px rgba(108,61,244,.32);transition:transform .14s;touch-action:manipulation}
 .btn:hover{transform:translateY(-2px)}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}

@@ -62,7 +62,7 @@ function bingkaiAdsterra(jenis) {
   if (jenis === 'native') {
     lebar = Math.min(728, document.documentElement.clientWidth - 56);
     tinggi = 280;
-    isi = '<script async="async" data-cfasync="false" src="https://bauval.org/21/' + a.native"><\/script>' +
+    isi = '<script async="async" data-cfasync="false" src="https://bauval.org/21/' + a.native + '"><\/script>' +
       '<div id="container-' + a.native + '"></div>';
   } else {
     const desktop = jenis === 'atas' && window.innerWidth >= 760;
@@ -71,7 +71,7 @@ function bingkaiAdsterra(jenis) {
     tinggi = jenis === 'atas' ? (desktop ? 90 : 50) : 250;
     isi = '<script>atOptions={\'key\':\'' + key + '\',\'format\':\'iframe\',\'height\':' + tinggi +
       ',\'width\':' + lebar + ',\'params\':{}};<\/script>' +
-      '<script src="https://bauval.org/22/' + key"><\/script>';
+      '<script src="https://bauval.org/22/' + key + '"><\/script>';
   }
   const frame = document.createElement('iframe');
   frame.title = 'Iklan sponsor';
@@ -106,12 +106,29 @@ function pasangSlot() {
 /* ---------- dropzone umum ---------- */
 function pasangDrop(dropEl, inputEl, terima) {
   if (!dropEl || !inputEl) return;
-  dropEl.addEventListener('click', () => inputEl.click());
-  dropEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputEl.click(); } });
+  // Kotak unggah adalah <label for="berkas">: ketukan membuka pemilih berkas
+  // secara native dari browser, TANPA JavaScript. Jangan tambah handler klik
+  // programatik di atasnya — klik ganda (label + input.click()) di Chrome HP
+  // bisa membuka lalu langsung menutup pemilih berkas. Handler klik hanya
+  // untuk cadangan bila suatu hari kotaknya bukan label.
+  const labelLangsung = dropEl.tagName === 'LABEL' && dropEl.htmlFor === inputEl.id;
+  if (!labelLangsung) {
+    dropEl.addEventListener('click', e => { if (e.target !== inputEl) inputEl.click(); });
+  }
+  dropEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputEl.click(); }
+  });
+  const serahkan = files => {
+    if (!files.length) return;
+    Promise.resolve(terima(files)).catch(() => {
+      status($('#status'), 'gagal',
+        'Foto itu tidak bisa dibaca browser (mis. format HEIC). Pilih JPG, PNG, atau WebP lain.');
+    });
+  };
   ['dragover', 'dragenter'].forEach(ev => dropEl.addEventListener(ev, e => { e.preventDefault(); dropEl.classList.add('serak'); }));
   ['dragleave', 'drop'].forEach(ev => dropEl.addEventListener(ev, e => { e.preventDefault(); dropEl.classList.remove('serak'); }));
-  dropEl.addEventListener('drop', e => { const f = [...e.dataTransfer.files]; if (f.length) terima(f); });
-  inputEl.addEventListener('change', () => { const f = [...inputEl.files]; if (f.length) terima(f); inputEl.value = ''; });
+  dropEl.addEventListener('drop', e => serahkan([...e.dataTransfer.files]));
+  inputEl.addEventListener('change', () => { const f = [...inputEl.files]; inputEl.value = ''; serahkan(f); });
 }
 
 /* ---------- 1. Kompres foto target KB ---------- */
@@ -476,12 +493,41 @@ async function ujiOtomatis() {
   document.title = 'UJI-SELESAI';
 }
 
+/* ---------- iklan overlay (Monetag vignette/in-page push + Adcash) ----------
+   Skrip ini menyuntik lapisan melayang dan vignette dipicu ketukan, jadi
+   TIDAK boleh jalan sebelum pengguna berhasil memilih berkas — ketukan
+   pertama pada kotak unggah bisa termakan lapisan iklan. Muat sesudah
+   berkas dipilih (+4 detik), atau sesudah 20 detik di halaman tanpa unggah.
+   Banner/native Adsterra tetap langsung karena terkandung di iframe slot. */
+let iklanOverlayDimuat = false;
+function muatIklanOverlay() {
+  if (iklanOverlayDimuat) return;
+  iklanOverlayDimuat = true;
+  [['12561380', 'https://n6wxm.com/vignette.min.js'],
+   ['12561413', 'https://nap5k.com/tag.min.js']].forEach(([zone, src]) => {
+    const s = document.createElement('script');
+    s.dataset.zone = zone; s.src = src; s.async = true;
+    document.head.appendChild(s);
+  });
+  const s = document.createElement('script');
+  s.src = 'https://acscdn.com/script/aclib.js'; s.async = true;
+  s.onload = () => {
+    if (window.aclib) aclib.runInPagePush({ zoneId: '12595906', refreshRate: 30, maxAds: 2 });
+  };
+  document.head.appendChild(s);
+}
+function jadwalkanIklanOverlay() {
+  const berkas = $('input[type=file]');
+  if (berkas) {
+    berkas.addEventListener('change', () => setTimeout(muatIklanOverlay, 4000), { once: true });
+  }
+  setTimeout(muatIklanOverlay, 20000);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  pasangSlot();
-  initKompres(); initPdf(); initQr(); initStiker(); initResize();
+  // Alat dulu, iklan terakhir, dan tiap bagian diisolasi: kegagalan satu
+  // slot iklan tidak boleh mematikan unggahan/alat lain di halaman yang sama.
+  [initKompres, initPdf, initQr, initStiker, initResize, pasangSlot, jadwalkanIklanOverlay]
+    .forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
   if (new URLSearchParams(location.search).has('uji')) ujiOtomatis();
 });
-
-(function(){['12561380|https://n6wxm.com/vignette.min.js','12561413|https://nap5k.com/tag.min.js'].forEach(function(z){var p=z.split('|');var s=document.createElement('script');s.dataset.zone=p[0];s.src=p[1];document.head.appendChild(s);});})();
-
-(function(){var s=document.createElement('script');s.src='https://acscdn.com/script/aclib.js';s.onload=function(){if(window.aclib){aclib.runInPagePush({zoneId:'12595906',refreshRate:30,maxAds:2});}};document.head.appendChild(s);})();

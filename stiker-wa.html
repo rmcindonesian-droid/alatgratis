@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#6c3df4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261225a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Stiker WA AlatGratis", "description": "Buat stiker WhatsApp 512x512 di browser.", "url": "https://alatgratis.my.id/stiker-wa.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "inLanguage": "id"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Kenapa ukuran stiker harus 512×512?", "acceptedAnswer": {"@type": "Answer", "text": "Itu ukuran resmi stiker WhatsApp. Alat ini selalu menghasilkan tepat 512×512 piksel dalam format WebP."}}, {"@type": "Question", "name": "Bagaimana cara memasukkan ke WhatsApp?", "acceptedAnswer": {"@type": "Answer", "text": "Unduh WebP-nya, lalu masukkan ke paket stiker memakai aplikasi pembuat stiker di HP (misalnya Sticker Maker). WhatsApp tidak menerima stiker satuan langsung dari galeri."}}, {"@type": "Question", "name": "Latar transparan atau berwarna?", "acceptedAnswer": {"@type": "Answer", "text": "Transparan bila fotomu sudah berlatar bersih; berwarna untuk foto penuh agar stiker terlihat rapi di chat gelap maupun terang."}}, {"@type": "Question", "name": "Bolehkah memakai foto orang lain?", "acceptedAnswer": {"@type": "Answer", "text": "Pakai foto milikmu atau yang kamu punya izinnya. Jangan memakai foto orang lain untuk stiker yang disebar tanpa izin."}}, {"@type": "Question", "name": "Bagaimana cara membuat stiker WA dari foto sendiri?", "acceptedAnswer": {"@type": "Answer", "text": "Pilih foto, atur zoom dan posisi, tambah tulisan bila perlu, lalu unduh WebP 512x512 dan masukkan ke paket stiker WhatsApp memakai aplikasi pembuat stiker."}}, {"@type": "Question", "name": "Berapa ukuran file stiker WhatsApp yang aman?", "acceptedAnswer": {"@type": "Answer", "text": "Stiker WhatsApp berukuran 512x512 piksel dan sebaiknya di bawah 100 KB. Alat ini menghasilkan WebP 512x512 dengan target di bawah batas tersebut."}}]}]}</script>
 </head>
 <body>
@@ -52,11 +52,11 @@
     </aside></div>
 <section class="kerja">
   <div class="panel">
-    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Pilih foto stiker">
+    <label class="drop" id="drop" for="berkas" tabindex="0" aria-label="Pilih foto stiker">
       <span class="besar">😄</span>
       <strong>Ketuk untuk pilih foto</strong>
       <span>wajah/ekspresi paling seru · JPG, PNG, WebP</span>
-    </div>
+    </label>
     <input class="sembunyi" type="file" id="berkas" accept="image/*">
     <label class="f" for="zoom">Zoom</label>
     <input type="range" id="zoom" min="0.6" max="2.4" step="0.02" value="1">
@@ -144,6 +144,6 @@
   </div>
 </footer>
 
-<script src="app.js"></script>
+<script src="app.js?v=20261225a"></script>
 </body>
 </html>
