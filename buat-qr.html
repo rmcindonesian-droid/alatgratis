@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buat QR Code Online Gratis — Tautan, WiFi, Kontak — AlatGratis</title>
+<meta name="description" content="Pembuat QR code gratis: tautan, WiFi, kontak vCard. Unduh PNG 1024px tajam untuk toko dan acara. Dibuat lokal di browser, tanpa daftar.">
+<link rel="canonical" href="https://alatgratis.my.id/buat-qr.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AlatGratis">
+<meta property="og:title" content="Buat QR Code Online Gratis — Tautan, WiFi, Kontak — AlatGratis">
+<meta property="og:description" content="Pembuat QR code gratis: tautan, WiFi, kontak vCard. Unduh PNG 1024px tajam untuk toko dan acara. Dibuat lokal di browser, tanpa daftar.">
+<meta property="og:url" content="https://alatgratis.my.id/buat-qr.html">
+<meta name="theme-color" content="#6c3df4">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Buat QR AlatGratis", "description": "Buat QR code di browser.", "url": "https://alatgratis.my.id/buat-qr.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "inLanguage": "id"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "QR WiFi ini aman dibagikan?", "acceptedAnswer": {"@type": "Answer", "text": "QR WiFi berisi nama dan kata sandi WiFi dalam bentuk kode. Bagikan hanya ke tamu yang memang boleh memakai jaringanmu, sama seperti memberi kata sandinya langsung."}}, {"@type": "Question", "name": "Kenapa QR saya tidak terbaca kamera?", "acceptedAnswer": {"@type": "Answer", "text": "Pastikan kontras tinggi (gelap di atas putih), jangan potong bingkai putih di sekeliling QR, dan jangan cetak terlalu kecil. QR di sini sudah termasuk bingkai aman 4 kotak."}}, {"@type": "Question", "name": "Berapa panjang teks maksimal?", "acceptedAnswer": {"@type": "Answer", "text": "Sekitar 213 byte untuk koreksi kesalahan tingkat M. Tautan pendek lebih mudah dipindai daripada teks panjang."}}, {"@type": "Question", "name": "Apakah QR ini kedaluwarsa?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. QR statis berisi data langsung, berlaku selamanya selama tautan/tujuanmu masih aktif."}}]}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><span class="logo-mark">🧰</span>Alat<b>Gratis</b></a>
+    <nav aria-label="Menu utama">
+        <a href="index.html">Beranda</a>
+        <a href="kompres-foto.html">Kompres Foto</a>
+        <a href="jpg-ke-pdf.html">JPG ke PDF</a>
+        <a href="buat-qr.html" class="aktif">Buat QR</a>
+        <a href="stiker-wa.html">Stiker WA</a>
+        <a href="ubah-ukuran-foto.html">Pas Foto</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<section class="alat-hero">
+  <div class="crumb"><a href="index.html">Beranda</a> › Buat QR</div>
+  <h1>Buat QR Code Gratis</h1>
+  <p>QR untuk tautan toko, menu, pembayaran, WiFi tamu, dan kartu kontak.
+  Unduh PNG 1024×1024 tajam untuk cetak dan stiker. Dibuat lokal, tanpa daftar.</p>
+</section>
+<div style="margin:16px 0"><aside class="slot-iklan" data-slot="atas" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Butuh alat lain? Semua gratis di sini</strong>
+      <p>Kompres foto, JPG ke PDF, QR, stiker, pas foto — tanpa daftar, tanpa unggah berkas.</p>
+      <a href="index.html#alat">Lihat semua alat →</a>
+    </aside></div>
+<section class="kerja">
+  <div class="panel">
+    <label class="f" for="jenis">Jenis QR</label>
+    <select id="jenis">
+      <option value="teks">Tautan / teks</option>
+      <option value="wifi">WiFi</option>
+      <option value="kontak">Kontak (vCard)</option>
+    </select>
+    <div id="bidang-teks">
+      <label class="f" for="teks-qr">Tautan atau teks</label>
+      <textarea id="teks-qr" rows="3" placeholder="https://tokokamu.example/menu">https://</textarea>
+    </div>
+    <div id="bidang-wifi" style="display:none">
+      <label class="f" for="wifi-nama">Nama WiFi (SSID)</label>
+      <input type="text" id="wifi-nama" placeholder="WiFi Rumah">
+      <label class="f" for="wifi-sandi">Kata sandi WiFi</label>
+      <input type="text" id="wifi-sandi" placeholder="kata sandi">
+      <label class="f" for="wifi-jenis">Keamanan</label>
+      <select id="wifi-jenis"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Tanpa kata sandi</option></select>
+    </div>
+    <div id="bidang-kontak" style="display:none">
+      <label class="f" for="kontak-nama">Nama</label>
+      <input type="text" id="kontak-nama" placeholder="Nama lengkap">
+      <label class="f" for="kontak-telepon">Nomor telepon</label>
+      <input type="text" id="kontak-telepon" placeholder="08xxxxxxxxxx">
+      <label class="f" for="kontak-email">Email (boleh kosong)</label>
+      <input type="text" id="kontak-email" placeholder="nama@email.com">
+    </div>
+    <label class="f" for="warna">Warna QR</label>
+    <select id="warna">
+      <option value="#17233b">Biru tua (paling aman dipindai)</option>
+      <option value="#000000">Hitam</option>
+      <option value="#6c3df4">Ungu</option>
+      <option value="#06785f">Hijau tua</option>
+    </select>
+    <div class="aksi">
+      <button class="btn" id="btn-proses">🔳 Buat QR</button>
+      <button class="btn teal" id="btn-unduh" disabled>⬇️ Unduh PNG</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+  <div>
+    <div class="pratinjau" id="pratinjau"><div class="kosong">QR kamu akan tampil di sini</div></div>
+    <div class="stat">
+      <div><small>Ukuran unduhan</small><strong>1024 × 1024 px</strong></div>
+      <div><small>Kepadatan</small><strong id="stat-versi">—</strong></div>
+    </div>
+    <div style="margin-top:16px"><aside class="slot-iklan" data-slot="tengah" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Ruang sponsor tersedia</strong>
+      <p>Tempat ini disiapkan untuk sponsor lokal yang relevan. Iklan selalu berlabel jelas dan tidak menutup tombol unduh.</p>
+      <a href="kontak.html">Hubungi kami →</a>
+    </aside></div>
+  </div>
+</section>
+<section class="panduan">
+  <h2>QR yang baik untuk toko dan acara</h2>
+  <p>QR code menjembatani dunia cetak dan digital: pelanggan memindai stiker di meja lalu
+  langsung membuka menu, katalog, atau halaman pembayaran. Kunci QR yang awet adalah
+  kontras tinggi, bingkai putih utuh di sekelilingnya, dan isi sesingkat mungkin —
+  tautan pendek menghasilkan kotak QR yang lebih besar dan mudah dibaca kamera HP murah.</p>
+  <p>QR buatan alat ini memakai koreksi kesalahan tingkat M, artinya kode tetap terbaca
+  walau sebagian kecil rusak atau kotor. Selalu uji pindai dengan kamera HP lain sebelum
+  mencetak dalam jumlah banyak, dan tempel di tempat terang setinggi mata.</p>
+  <h3>Ide pemakaian</h3>
+  <ul>
+    <li>Warung &amp; kafe: QR menu dan QR WiFi tamu di setiap meja.</li>
+    <li>Toko online: QR katalog di kemasan dan kartu terima kasih.</li>
+    <li>Acara: QR daftar hadir, galeri foto, dan lokasi peta.</li>
+  </ul>
+  <aside class="slot-iklan" data-slot="afiliasi" aria-label="Ruang afiliasi">
+      <span class="label">Afiliasi</span>
+      <strong>Belanja kebutuhan HP &amp; cetak foto</strong>
+      <p>Tautan afiliasi resmi akan tampil di sini dengan label jelas. Harga untuk kamu tetap sama.</p>
+      <a href="kontak.html">Tentang afiliasi kami →</a>
+    </aside>
+  <h2>Tanya jawab</h2><details class="faq"><summary>QR WiFi ini aman dibagikan?</summary><p>QR WiFi berisi nama dan kata sandi WiFi dalam bentuk kode. Bagikan hanya ke tamu yang memang boleh memakai jaringanmu, sama seperti memberi kata sandinya langsung.</p></details><details class="faq"><summary>Kenapa QR saya tidak terbaca kamera?</summary><p>Pastikan kontras tinggi (gelap di atas putih), jangan potong bingkai putih di sekeliling QR, dan jangan cetak terlalu kecil. QR di sini sudah termasuk bingkai aman 4 kotak.</p></details><details class="faq"><summary>Berapa panjang teks maksimal?</summary><p>Sekitar 213 byte untuk koreksi kesalahan tingkat M. Tautan pendek lebih mudah dipindai daripada teks panjang.</p></details><details class="faq"><summary>Apakah QR ini kedaluwarsa?</summary><p>Tidak. QR statis berisi data langsung, berlaku selamanya selama tautan/tujuanmu masih aktif.</p></details>
+</section>
+<div style="margin:18px 0 6px"><aside class="slot-iklan" data-slot="bawah" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Sudah terbantu? Bagikan ke teman</strong>
+      <p>Kirim tautan alat ini ke grup keluarga atau teman kerja yang sering butuh urusan berkas.</p>
+      <a href="index.html">Kembali ke beranda →</a>
+    </aside></div>
+
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div><strong style="color:#fff;font-size:1.15rem">AlatGratis</strong><br>
+      Alat berkas gratis, cepat, dan privat — semua proses di perangkat kamu.</div>
+      <nav aria-label="Menu bawah">
+        <a href="index.html">Beranda</a><a href="privasi.html">Privasi</a>
+        <a href="syarat.html">Syarat</a><a href="kontak.html">Kontak</a>
+      </nav>
+    </div>
+    <small>© 2026 AlatGratis. Berkas kamu tidak pernah diunggah ke server kami. Ruang sponsor dan afiliasi selalu berlabel jelas.</small>
+  </div>
+</footer>
+<script src="qr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

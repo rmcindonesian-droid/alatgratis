@@ -1,0 +1,16 @@
+{
+ "name": "AlatGratis",
+ "short_name": "AlatGratis",
+ "lang": "id",
+ "start_url": "index.html",
+ "display": "standalone",
+ "background_color": "#f4f7ff",
+ "theme_color": "#6c3df4",
+ "icons": [
+  {
+   "src": "favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}

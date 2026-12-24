@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kompres Foto Online Gratis ke 100KB/200KB/500KB — AlatGratis</title>
+<meta name="description" content="Kompres foto JPG/PNG ke target 100 KB, 200 KB, 500 KB, 1 MB gratis tanpa unggah server. Cocok untuk lamaran, pendaftaran, CPNS. Proses lokal dan privat.">
+<link rel="canonical" href="https://alatgratis.my.id/kompres-foto.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AlatGratis">
+<meta property="og:title" content="Kompres Foto Online Gratis ke 100KB/200KB/500KB — AlatGratis">
+<meta property="og:description" content="Kompres foto JPG/PNG ke target 100 KB, 200 KB, 500 KB, 1 MB gratis tanpa unggah server. Cocok untuk lamaran, pendaftaran, CPNS. Proses lokal dan privat.">
+<meta property="og:url" content="https://alatgratis.my.id/kompres-foto.html">
+<meta name="theme-color" content="#6c3df4">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Kompres Foto AlatGratis", "description": "Kompres foto ke target KB di browser.", "url": "https://alatgratis.my.id/kompres-foto.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "inLanguage": "id"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Berapa target ukuran yang aman untuk lamaran/pendaftaran?", "acceptedAnswer": {"@type": "Answer", "text": "Umumnya formulir menerima maksimal 200 KB–1 MB. Pilih target 200 KB untuk pas foto dan 500 KB untuk dokumen agar tulisan tetap terbaca."}}, {"@type": "Question", "name": "Apakah kualitas foto turun banyak?", "acceptedAnswer": {"@type": "Answer", "text": "Alat ini mencari kualitas tertinggi yang masih masuk target. Untuk foto biasa, penurunan di target 200–500 KB hampir tidak terlihat di layar."}}, {"@type": "Question", "name": "JPG atau WebP, pilih mana?", "acceptedAnswer": {"@type": "Answer", "text": "JPG paling aman untuk formulir resmi. WebP lebih kecil untuk web dan WhatsApp, tapi sebagian formulir lama belum menerima WebP."}}, {"@type": "Question", "name": "Apakah data lokasi foto ikut terkirim?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. Hasil kompres dibuat ulang dari piksel foto, sehingga EXIF termasuk lokasi GPS terhapus."}}]}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><span class="logo-mark">🧰</span>Alat<b>Gratis</b></a>
+    <nav aria-label="Menu utama">
+        <a href="index.html">Beranda</a>
+        <a href="kompres-foto.html" class="aktif">Kompres Foto</a>
+        <a href="jpg-ke-pdf.html">JPG ke PDF</a>
+        <a href="buat-qr.html">Buat QR</a>
+        <a href="stiker-wa.html">Stiker WA</a>
+        <a href="ubah-ukuran-foto.html">Pas Foto</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<section class="alat-hero">
+  <div class="crumb"><a href="index.html">Beranda</a> › Kompres Foto</div>
+  <h1>Kompres Foto ke Target KB</h1>
+  <p>Kecilkan ukuran foto sampai 100 KB, 200 KB, 500 KB, 1 MB, atau target bebas —
+  untuk unggahan lamaran, pendaftaran sekolah, CPNS, dan formulir online. Proses lokal, foto tidak diunggah.</p>
+</section>
+<div style="margin:16px 0"><aside class="slot-iklan" data-slot="atas" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Butuh alat lain? Semua gratis di sini</strong>
+      <p>Kompres foto, JPG ke PDF, QR, stiker, pas foto — tanpa daftar, tanpa unggah berkas.</p>
+      <a href="index.html#alat">Lihat semua alat →</a>
+    </aside></div>
+<section class="kerja">
+  <div class="panel">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Pilih foto">
+      <span class="besar">🖼️</span>
+      <strong>Ketuk untuk pilih foto</strong>
+      <span>atau seret berkas ke sini · JPG, PNG, WebP</span>
+    </div>
+    <input class="sembunyi" type="file" id="berkas" accept="image/*">
+    <label class="f" for="target">Target ukuran maksimal (KB)</label>
+    <div class="chip-row">
+      <button type="button" class="chip" data-target="100">100 KB</button>
+      <button type="button" class="chip pilih" data-target="200">200 KB</button>
+      <button type="button" class="chip" data-target="500">500 KB</button>
+      <button type="button" class="chip" data-target="1024">1 MB</button>
+    </div>
+    <input type="number" id="target" value="200" min="10" max="10240" style="margin-top:10px">
+    <label class="f" for="format">Format hasil</label>
+    <select id="format">
+      <option value="image/jpeg">JPG — paling aman untuk formulir</option>
+      <option value="image/webp">WebP — lebih kecil untuk web/WA</option>
+    </select>
+    <div class="aksi">
+      <button class="btn" id="btn-proses" disabled>🗜️ Kompres Sekarang</button>
+      <button class="btn teal" id="btn-unduh" disabled>⬇️ Unduh Hasil</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+  <div>
+    <div class="pratinjau" id="pratinjau"><div class="kosong">Pratinjau foto akan tampil di sini</div></div>
+    <div class="stat">
+      <div><small>Ukuran asli</small><strong id="stat-asli">—</strong></div>
+      <div><small>Dimensi asli</small><strong id="stat-dimensi">—</strong></div>
+      <div><small>Ukuran hasil</small><strong id="stat-hasil">—</strong></div>
+      <div><small>Penghematan</small><strong id="stat-hemat">—</strong></div>
+    </div>
+    <div style="margin-top:16px"><aside class="slot-iklan" data-slot="tengah" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Ruang sponsor tersedia</strong>
+      <p>Tempat ini disiapkan untuk sponsor lokal yang relevan. Iklan selalu berlabel jelas dan tidak menutup tombol unduh.</p>
+      <a href="kontak.html">Hubungi kami →</a>
+    </aside></div>
+  </div>
+</section>
+<section class="panduan">
+  <h2>Panduan kompres foto yang benar</h2>
+  <p>Formulir online biasanya menolak foto di atas batas tertentu, misalnya pas foto maksimal
+  200 KB dan berkas ijazah maksimal 1 MB. Mengecilkan foto dengan cara asal — misalnya
+  screenshot berulang kali — membuat tulisan buram dan berkas justru ditolak petugas.
+  Cara yang benar adalah menurunkan kualitas JPEG secara terukur sambil menjaga dimensi
+  tetap cukup besar.</p>
+  <p>Alat ini bekerja dengan pencarian bertahap: kualitas diturunkan sedikit demi sedikit
+  sampai ukuran berkas masuk target, dan hanya bila belum cukup, dimensi foto dikecilkan
+  bertahap. Hasilnya kualitas tertinggi yang masih lolos batas ukuran. Semua berjalan di
+  browser kamu, jadi foto KTP dan ijazah tidak pernah diunggah.</p>
+  <h3>Tips hasil terbaik</h3>
+  <ul>
+    <li>Foto dokumen: letakkan di alas polos, cahaya rata, kamera tegak lurus agar tulisan tajam sebelum dikompres.</li>
+    <li>Target 100 KB cocok untuk pas foto; dokumen bertulisan kecil lebih aman di 500 KB.</li>
+    <li>Setelah kompres, buka hasil dan zoom — pastikan nama, nomor, dan tanda tangan masih terbaca.</li>
+  </ul>
+  <aside class="slot-iklan" data-slot="afiliasi" aria-label="Ruang afiliasi">
+      <span class="label">Afiliasi</span>
+      <strong>Belanja kebutuhan HP &amp; cetak foto</strong>
+      <p>Tautan afiliasi resmi akan tampil di sini dengan label jelas. Harga untuk kamu tetap sama.</p>
+      <a href="kontak.html">Tentang afiliasi kami →</a>
+    </aside>
+  <h2>Tanya jawab</h2><details class="faq"><summary>Berapa target ukuran yang aman untuk lamaran/pendaftaran?</summary><p>Umumnya formulir menerima maksimal 200 KB–1 MB. Pilih target 200 KB untuk pas foto dan 500 KB untuk dokumen agar tulisan tetap terbaca.</p></details><details class="faq"><summary>Apakah kualitas foto turun banyak?</summary><p>Alat ini mencari kualitas tertinggi yang masih masuk target. Untuk foto biasa, penurunan di target 200–500 KB hampir tidak terlihat di layar.</p></details><details class="faq"><summary>JPG atau WebP, pilih mana?</summary><p>JPG paling aman untuk formulir resmi. WebP lebih kecil untuk web dan WhatsApp, tapi sebagian formulir lama belum menerima WebP.</p></details><details class="faq"><summary>Apakah data lokasi foto ikut terkirim?</summary><p>Tidak. Hasil kompres dibuat ulang dari piksel foto, sehingga EXIF termasuk lokasi GPS terhapus.</p></details>
+</section>
+<div style="margin:18px 0 6px"><aside class="slot-iklan" data-slot="bawah" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Sudah terbantu? Bagikan ke teman</strong>
+      <p>Kirim tautan alat ini ke grup keluarga atau teman kerja yang sering butuh urusan berkas.</p>
+      <a href="index.html">Kembali ke beranda →</a>
+    </aside></div>
+
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div><strong style="color:#fff;font-size:1.15rem">AlatGratis</strong><br>
+      Alat berkas gratis, cepat, dan privat — semua proses di perangkat kamu.</div>
+      <nav aria-label="Menu bawah">
+        <a href="index.html">Beranda</a><a href="privasi.html">Privasi</a>
+        <a href="syarat.html">Syarat</a><a href="kontak.html">Kontak</a>
+      </nav>
+    </div>
+    <small>© 2026 AlatGratis. Berkas kamu tidak pernah diunggah ke server kami. Ruang sponsor dan afiliasi selalu berlabel jelas.</small>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

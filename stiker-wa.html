@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buat Stiker WA Online Gratis 512x512 WebP — AlatGratis</title>
+<meta name="description" content="Pembuat stiker WhatsApp gratis dari foto: 512x512 WebP di bawah 100 KB, zoom, geser, tulisan. Proses lokal di browser tanpa unggah.">
+<link rel="canonical" href="https://alatgratis.my.id/stiker-wa.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AlatGratis">
+<meta property="og:title" content="Buat Stiker WA Online Gratis 512x512 WebP — AlatGratis">
+<meta property="og:description" content="Pembuat stiker WhatsApp gratis dari foto: 512x512 WebP di bawah 100 KB, zoom, geser, tulisan. Proses lokal di browser tanpa unggah.">
+<meta property="og:url" content="https://alatgratis.my.id/stiker-wa.html">
+<meta name="theme-color" content="#6c3df4">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Stiker WA AlatGratis", "description": "Buat stiker WhatsApp 512x512 di browser.", "url": "https://alatgratis.my.id/stiker-wa.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "inLanguage": "id"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Kenapa ukuran stiker harus 512×512?", "acceptedAnswer": {"@type": "Answer", "text": "Itu ukuran resmi stiker WhatsApp. Alat ini selalu menghasilkan tepat 512×512 piksel dalam format WebP."}}, {"@type": "Question", "name": "Bagaimana cara memasukkan ke WhatsApp?", "acceptedAnswer": {"@type": "Answer", "text": "Unduh WebP-nya, lalu masukkan ke paket stiker memakai aplikasi pembuat stiker di HP (misalnya Sticker Maker). WhatsApp tidak menerima stiker satuan langsung dari galeri."}}, {"@type": "Question", "name": "Latar transparan atau berwarna?", "acceptedAnswer": {"@type": "Answer", "text": "Transparan bila fotomu sudah berlatar bersih; berwarna untuk foto penuh agar stiker terlihat rapi di chat gelap maupun terang."}}, {"@type": "Question", "name": "Bolehkah memakai foto orang lain?", "acceptedAnswer": {"@type": "Answer", "text": "Pakai foto milikmu atau yang kamu punya izinnya. Jangan memakai foto orang lain untuk stiker yang disebar tanpa izin."}}]}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><span class="logo-mark">🧰</span>Alat<b>Gratis</b></a>
+    <nav aria-label="Menu utama">
+        <a href="index.html">Beranda</a>
+        <a href="kompres-foto.html">Kompres Foto</a>
+        <a href="jpg-ke-pdf.html">JPG ke PDF</a>
+        <a href="buat-qr.html">Buat QR</a>
+        <a href="stiker-wa.html" class="aktif">Stiker WA</a>
+        <a href="ubah-ukuran-foto.html">Pas Foto</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<section class="alat-hero">
+  <div class="crumb"><a href="index.html">Beranda</a> › Stiker WA</div>
+  <h1>Buat Stiker WA dari Foto</h1>
+  <p>Ubah foto jadi stiker 512×512 WebP siap paket stiker WhatsApp.
+  Atur zoom, geser posisi, tambah tulisan lucu. Semua lokal di browser.</p>
+</section>
+<div style="margin:16px 0"><aside class="slot-iklan" data-slot="atas" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Butuh alat lain? Semua gratis di sini</strong>
+      <p>Kompres foto, JPG ke PDF, QR, stiker, pas foto — tanpa daftar, tanpa unggah berkas.</p>
+      <a href="index.html#alat">Lihat semua alat →</a>
+    </aside></div>
+<section class="kerja">
+  <div class="panel">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Pilih foto stiker">
+      <span class="besar">😄</span>
+      <strong>Ketuk untuk pilih foto</strong>
+      <span>wajah/ekspresi paling seru · JPG, PNG, WebP</span>
+    </div>
+    <input class="sembunyi" type="file" id="berkas" accept="image/*">
+    <label class="f" for="zoom">Zoom</label>
+    <input type="range" id="zoom" min="0.6" max="2.4" step="0.02" value="1">
+    <div class="baris">
+      <div><label class="f" for="geser-x">Geser kiri–kanan</label>
+      <input type="range" id="geser-x" min="-220" max="220" step="2" value="0"></div>
+      <div><label class="f" for="geser-y">Geser atas–bawah</label>
+      <input type="range" id="geser-y" min="-220" max="220" step="2" value="0"></div>
+    </div>
+    <label class="f" for="teks-stiker">Tulisan stiker (boleh kosong)</label>
+    <input type="text" id="teks-stiker" maxlength="28" placeholder="Mantap!">
+    <label class="f" for="latar">Latar</label>
+    <select id="latar">
+      <option value="transparan">Transparan</option>
+      <option value="#ffffff">Putih</option>
+      <option value="#ffe9a8">Kuning lembut</option>
+      <option value="#d8f3ee">Mint</option>
+      <option value="#e6ddff">Ungu muda</option>
+    </select>
+    <div class="aksi">
+      <button class="btn" id="btn-unduh" disabled>⬇️ Unduh WebP 512</button>
+      <button class="btn kedua" id="btn-unduh-png" disabled>Unduh PNG</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+  <div>
+    <div class="pratinjau" id="pratinjau"><div class="kosong">Stiker kamu akan tampil di sini</div></div>
+    <div class="stat">
+      <div><small>Ukuran stiker</small><strong>512 × 512 px</strong></div>
+      <div><small>Format</small><strong>WebP (resmi WA)</strong></div>
+    </div>
+    <div style="margin-top:16px"><aside class="slot-iklan" data-slot="tengah" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Ruang sponsor tersedia</strong>
+      <p>Tempat ini disiapkan untuk sponsor lokal yang relevan. Iklan selalu berlabel jelas dan tidak menutup tombol unduh.</p>
+      <a href="kontak.html">Hubungi kami →</a>
+    </aside></div>
+  </div>
+</section>
+<section class="panduan">
+  <h2>Stiker yang enak dipakai di chat</h2>
+  <p>Stiker terbaik adalah ekspresi besar yang terbaca dalam sekejap: wajah memenuhi
+  bingkai, tulisan pendek 1–3 kata, dan kontras jelas. Hindari foto ramai dengan banyak
+  orang — di ukuran chat, detail kecil hilang dan maksud stiker tidak sampai.</p>
+  <p>WhatsApp mensyaratkan stiker tepat 512×512 piksel, format WebP, dan ukuran berkas
+  di bawah 100 KB. Alat ini otomatis menyesuaikan kualitas WebP agar tetap di bawah batas
+  itu tanpa mengecilkan dimensi. Setelah diunduh, masukkan ke paket stiker lewat aplikasi
+  pembuat stiker di HP kamu, lalu tambahkan paketnya ke WhatsApp.</p>
+  <h3>Tips ekspresi</h3>
+  <ul>
+    <li>Zoom sampai wajah mengisi 70–90% bingkai.</li>
+    <li>Tulisan huruf besar pendek: “GAS!”, “SIAP”, “WKWK”, “MAAF YA”.</li>
+    <li>Buat satu paket berisi 8–12 ekspresi agar temanmu betah memakainya.</li>
+  </ul>
+  <aside class="slot-iklan" data-slot="afiliasi" aria-label="Ruang afiliasi">
+      <span class="label">Afiliasi</span>
+      <strong>Belanja kebutuhan HP &amp; cetak foto</strong>
+      <p>Tautan afiliasi resmi akan tampil di sini dengan label jelas. Harga untuk kamu tetap sama.</p>
+      <a href="kontak.html">Tentang afiliasi kami →</a>
+    </aside>
+  <h2>Tanya jawab</h2><details class="faq"><summary>Kenapa ukuran stiker harus 512×512?</summary><p>Itu ukuran resmi stiker WhatsApp. Alat ini selalu menghasilkan tepat 512×512 piksel dalam format WebP.</p></details><details class="faq"><summary>Bagaimana cara memasukkan ke WhatsApp?</summary><p>Unduh WebP-nya, lalu masukkan ke paket stiker memakai aplikasi pembuat stiker di HP (misalnya Sticker Maker). WhatsApp tidak menerima stiker satuan langsung dari galeri.</p></details><details class="faq"><summary>Latar transparan atau berwarna?</summary><p>Transparan bila fotomu sudah berlatar bersih; berwarna untuk foto penuh agar stiker terlihat rapi di chat gelap maupun terang.</p></details><details class="faq"><summary>Bolehkah memakai foto orang lain?</summary><p>Pakai foto milikmu atau yang kamu punya izinnya. Jangan memakai foto orang lain untuk stiker yang disebar tanpa izin.</p></details>
+</section>
+<div style="margin:18px 0 6px"><aside class="slot-iklan" data-slot="bawah" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Sudah terbantu? Bagikan ke teman</strong>
+      <p>Kirim tautan alat ini ke grup keluarga atau teman kerja yang sering butuh urusan berkas.</p>
+      <a href="index.html">Kembali ke beranda →</a>
+    </aside></div>
+
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div><strong style="color:#fff;font-size:1.15rem">AlatGratis</strong><br>
+      Alat berkas gratis, cepat, dan privat — semua proses di perangkat kamu.</div>
+      <nav aria-label="Menu bawah">
+        <a href="index.html">Beranda</a><a href="privasi.html">Privasi</a>
+        <a href="syarat.html">Syarat</a><a href="kontak.html">Kontak</a>
+      </nav>
+    </div>
+    <small>© 2026 AlatGratis. Berkas kamu tidak pernah diunggah ke server kami. Ruang sponsor dan afiliasi selalu berlabel jelas.</small>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

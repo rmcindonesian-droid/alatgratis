@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPG ke PDF Online Gratis — Gabung Foto Jadi PDF — AlatGratis</title>
+<meta name="description" content="Ubah dan gabungkan JPG/PNG menjadi PDF A4 gratis tanpa unggah server. Cocok untuk KTP, KK, ijazah, lamaran. Proses lokal di browser.">
+<link rel="canonical" href="https://alatgratis.my.id/jpg-ke-pdf.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AlatGratis">
+<meta property="og:title" content="JPG ke PDF Online Gratis — Gabung Foto Jadi PDF — AlatGratis">
+<meta property="og:description" content="Ubah dan gabungkan JPG/PNG menjadi PDF A4 gratis tanpa unggah server. Cocok untuk KTP, KK, ijazah, lamaran. Proses lokal di browser.">
+<meta property="og:url" content="https://alatgratis.my.id/jpg-ke-pdf.html">
+<meta name="theme-color" content="#6c3df4">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "JPG ke PDF AlatGratis", "description": "Gabungkan gambar menjadi PDF di browser.", "url": "https://alatgratis.my.id/jpg-ke-pdf.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "inLanguage": "id"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Berapa banyak foto bisa digabung?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak dibatasi alat ini; batasnya memori perangkatmu. Untuk dokumen resmi, 1–20 halaman sangat aman."}}, {"@type": "Question", "name": "Apakah urutan halaman bisa diatur?", "acceptedAnswer": {"@type": "Answer", "text": "Urutan halaman mengikuti urutan kamu memilih berkas. Hapus yang salah dengan tombol ✕ lalu tambahkan lagi di akhir."}}, {"@type": "Question", "name": "A4 atau ukuran pas gambar?", "acceptedAnswer": {"@type": "Answer", "text": "A4 untuk dokumen resmi dan cetak. Ukuran pas gambar mempertahankan proporsi foto apa adanya untuk dibagikan digital."}}, {"@type": "Question", "name": "Apakah foto saya diunggah?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. PDF disusun langsung di browser; foto tidak meninggalkan perangkatmu."}}]}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><span class="logo-mark">🧰</span>Alat<b>Gratis</b></a>
+    <nav aria-label="Menu utama">
+        <a href="index.html">Beranda</a>
+        <a href="kompres-foto.html">Kompres Foto</a>
+        <a href="jpg-ke-pdf.html" class="aktif">JPG ke PDF</a>
+        <a href="buat-qr.html">Buat QR</a>
+        <a href="stiker-wa.html">Stiker WA</a>
+        <a href="ubah-ukuran-foto.html">Pas Foto</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<section class="alat-hero">
+  <div class="crumb"><a href="index.html">Beranda</a> › JPG ke PDF</div>
+  <h1>JPG ke PDF — Gabung Foto Jadi Satu PDF</h1>
+  <p>Satukan foto KTP, KK, ijazah, kwitansi, dan dokumen lain menjadi satu PDF rapi.
+  Pilih banyak gambar sekaligus, atur kertas dan margin, unduh. Tanpa unggah server.</p>
+</section>
+<div style="margin:16px 0"><aside class="slot-iklan" data-slot="atas" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Butuh alat lain? Semua gratis di sini</strong>
+      <p>Kompres foto, JPG ke PDF, QR, stiker, pas foto — tanpa daftar, tanpa unggah berkas.</p>
+      <a href="index.html#alat">Lihat semua alat →</a>
+    </aside></div>
+<section class="kerja">
+  <div class="panel">
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Pilih gambar">
+      <span class="besar">📄</span>
+      <strong>Ketuk untuk pilih gambar</strong>
+      <span>bisa banyak sekaligus · JPG, PNG, WebP</span>
+    </div>
+    <input class="sembunyi" type="file" id="berkas" accept="image/*" multiple>
+    <ul class="daftar-file" id="daftar"></ul>
+    <div class="baris">
+      <div>
+        <label class="f" for="kertas">Ukuran kertas</label>
+        <select id="kertas">
+          <option value="a4">A4 (dokumen resmi)</option>
+          <option value="letter">Letter</option>
+          <option value="pas">Pas ukuran gambar</option>
+        </select>
+      </div>
+      <div>
+        <label class="f" for="margin">Margin (mm)</label>
+        <input type="number" id="margin" value="10" min="0" max="40">
+      </div>
+    </div>
+    <div class="aksi">
+      <button class="btn" id="btn-proses" disabled>📄 Buat &amp; Unduh PDF</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+  <div>
+    <div class="stat" style="margin-top:0">
+      <div><small>Jumlah gambar</small><strong id="stat-jumlah">0 gambar</strong></div>
+      <div><small>Ukuran PDF</small><strong id="stat-hasil">—</strong></div>
+    </div>
+    <div class="privasi-kuat">🛡️ Dokumen pribadi aman: PDF dibuat di perangkatmu, tidak ada unggahan, tidak ada antrean server.</div>
+    <div style="margin-top:16px"><aside class="slot-iklan" data-slot="tengah" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Ruang sponsor tersedia</strong>
+      <p>Tempat ini disiapkan untuk sponsor lokal yang relevan. Iklan selalu berlabel jelas dan tidak menutup tombol unduh.</p>
+      <a href="kontak.html">Hubungi kami →</a>
+    </aside></div>
+  </div>
+</section>
+<section class="panduan">
+  <h2>Kapan JPG harus jadi PDF?</h2>
+  <p>Lamaran kerja, pendaftaran sekolah, pengajuan kredit, dan urusan administrasi hampir
+  selalu meminta berkas PDF, bukan foto lepas. Satu PDF berisi KTP, KK, dan ijazah jauh
+  lebih rapi daripada tiga foto terpisah yang mudah tercecer di galeri penerima.</p>
+  <p>Alat ini menanam gambar JPEG langsung ke dalam struktur PDF tanpa mengompres ulang
+  secara berlebihan, sehingga tulisan tetap tajam dan ukuran berkas wajar. Orientasi
+  halaman mengikuti bentuk foto: foto mendatar menjadi halaman lanskap otomatis.</p>
+  <h3>Tips dokumen terbaca jelas</h3>
+  <ul>
+    <li>Foto dokumen di tempat terang, hindari bayangan tangan dan pantulan lampu.</li>
+    <li>Margin 10 mm aman untuk cetak; margin 0 untuk tampilan penuh di layar.</li>
+    <li>Bila PDF masih terlalu besar untuk formulir, kompres fotonya dulu dengan alat Kompres Foto.</li>
+  </ul>
+  <aside class="slot-iklan" data-slot="afiliasi" aria-label="Ruang afiliasi">
+      <span class="label">Afiliasi</span>
+      <strong>Belanja kebutuhan HP &amp; cetak foto</strong>
+      <p>Tautan afiliasi resmi akan tampil di sini dengan label jelas. Harga untuk kamu tetap sama.</p>
+      <a href="kontak.html">Tentang afiliasi kami →</a>
+    </aside>
+  <h2>Tanya jawab</h2><details class="faq"><summary>Berapa banyak foto bisa digabung?</summary><p>Tidak dibatasi alat ini; batasnya memori perangkatmu. Untuk dokumen resmi, 1–20 halaman sangat aman.</p></details><details class="faq"><summary>Apakah urutan halaman bisa diatur?</summary><p>Urutan halaman mengikuti urutan kamu memilih berkas. Hapus yang salah dengan tombol ✕ lalu tambahkan lagi di akhir.</p></details><details class="faq"><summary>A4 atau ukuran pas gambar?</summary><p>A4 untuk dokumen resmi dan cetak. Ukuran pas gambar mempertahankan proporsi foto apa adanya untuk dibagikan digital.</p></details><details class="faq"><summary>Apakah foto saya diunggah?</summary><p>Tidak. PDF disusun langsung di browser; foto tidak meninggalkan perangkatmu.</p></details>
+</section>
+<div style="margin:18px 0 6px"><aside class="slot-iklan" data-slot="bawah" aria-label="Ruang sponsor">
+      <span class="label">Sponsor</span>
+      <strong>Sudah terbantu? Bagikan ke teman</strong>
+      <p>Kirim tautan alat ini ke grup keluarga atau teman kerja yang sering butuh urusan berkas.</p>
+      <a href="index.html">Kembali ke beranda →</a>
+    </aside></div>
+
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div><strong style="color:#fff;font-size:1.15rem">AlatGratis</strong><br>
+      Alat berkas gratis, cepat, dan privat — semua proses di perangkat kamu.</div>
+      <nav aria-label="Menu bawah">
+        <a href="index.html">Beranda</a><a href="privasi.html">Privasi</a>
+        <a href="syarat.html">Syarat</a><a href="kontak.html">Kontak</a>
+      </nav>
+    </div>
+    <small>© 2026 AlatGratis. Berkas kamu tidak pernah diunggah ke server kami. Ruang sponsor dan afiliasi selalu berlabel jelas.</small>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
