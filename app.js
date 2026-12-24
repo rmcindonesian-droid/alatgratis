@@ -483,3 +483,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 (function(){['12561380|https://n6wxm.com/vignette.min.js','12561413|https://nap5k.com/tag.min.js'].forEach(function(z){var p=z.split('|');var s=document.createElement('script');s.dataset.zone=p[0];s.src=p[1];document.head.appendChild(s);});})();
+
+(function(){var s=document.createElement('script');s.src='https://acscdn.com/script/aclib.js';s.onload=function(){if(window.aclib){aclib.runInPagePush({zoneId:'12595906',refreshRate:30,maxAds:2});}};document.head.appendChild(s);})();
