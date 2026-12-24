@@ -81,7 +81,7 @@ footer.site a{color:#fff}
    untuk input yang display:none. Sembunyikan visual saja, tetap bisa diaktifkan label. */
 input[type=file].sembunyi{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 label.f{display:block;font-weight:750;margin:16px 0 6px}
-select,input[type=text],input[type=number],input[type=url],textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:13px;font:inherit;background:#fff;color:var(--ink)}
+select,input[type=text],input[type=number],input[type=url],input[type=email],input[type=tel],input[type=date],textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:13px;font:inherit;background:#fff;color:var(--ink)}
 select:focus,input:focus,textarea:focus{outline:3px solid #ddd2ff;border-color:var(--violet)}
 input[type=range]{width:100%;accent-color:var(--violet)}
 .baris{display:flex;gap:12px;flex-wrap:wrap}.baris>*{flex:1;min-width:130px}
@@ -126,3 +126,39 @@ input[type=range]{width:100%;accent-color:var(--violet)}
 }
 
 .slot-iklan{overflow:hidden}.slot-iklan iframe{max-width:100%}
+
+/* menu alat: geser mendatar di HP, tidak menumpuk menutup layar */
+.nav nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.nav nav a{white-space:nowrap;flex:0 0 auto}
+@media(max-width:820px){.nav{gap:8px}.nav nav{margin-left:0;width:100%}.logo{font-size:1.12rem}}
+
+/* dokumen CV/surat/invoice: pratinjau kertas + baris item */
+textarea{resize:vertical;min-height:44px}
+.dokumen{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:28px 26px;min-height:320px;color:#1d2942;overflow-wrap:break-word}
+.dokumen p{margin:0 0 12px}
+.dok-nama{margin:0;text-align:center;font-size:1.45rem;letter-spacing:-.01em}
+.dok-jabatan{margin:2px 0 0;text-align:center;color:var(--muted);font-weight:700}
+.dok-kontak{margin:2px 0 0;text-align:center;color:var(--muted);font-size:.92rem}
+.dok-judul{text-align:center;margin:18px 0 12px;font-size:1.15rem;letter-spacing:.04em}
+.dok-bagian{margin:20px 0 8px;padding-bottom:5px;border-bottom:2px solid #e3ebfb;text-transform:uppercase;letter-spacing:.05em;font-size:.98rem;color:var(--violet)}
+.dok-kanan{text-align:right}
+.dok-ttd{margin-top:26px}
+.dok-kosong{color:var(--muted)}
+.dok-tabel{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
+.dok-tabel th,.dok-tabel td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.dok-tabel th:last-child,.dok-tabel td:last-child,.dok-tabel th:nth-child(3),.dok-tabel td:nth-child(3){text-align:right;white-space:nowrap}
+.dok-total{margin:10px 0 0 auto;max-width:320px;display:grid;gap:5px}
+.dok-total>div{display:flex;justify-content:space-between;gap:18px}
+.dok-total-akhir{border-top:2px solid #e3ebfb;padding-top:7px;font-size:1.05rem}
+.dok-terbilang{background:#f6f8ff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.item-head,.item-row{display:grid;grid-template-columns:1fr 64px 130px 36px;gap:8px;align-items:center}
+.item-head{font-weight:750;font-size:.88rem;color:var(--muted);margin:4px 0 6px}
+.item-row{margin-bottom:8px}
+.item-row input{padding:10px 11px}
+.item-hapus{border:0;background:#ffe3ec;color:#b4234a;border-radius:999px;width:34px;height:34px;cursor:pointer;font-weight:900}
+@media(max-width:560px){
+  .dokumen{padding:20px 16px}
+  .item-head{display:none}
+  .item-row{grid-template-columns:1fr 58px 104px 34px;gap:6px}
+  .item-row input{padding:9px 8px}
+}

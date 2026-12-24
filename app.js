@@ -122,7 +122,7 @@ function pasangDrop(dropEl, inputEl, terima) {
     if (!files.length) return;
     Promise.resolve(terima(files)).catch(() => {
       status($('#status'), 'gagal',
-        'Foto itu tidak bisa dibaca browser (mis. format HEIC). Pilih JPG, PNG, atau WebP lain.');
+        'Berkas itu tidak bisa dibaca browser. Untuk foto pilih JPG/PNG/WebP (HEIC sering gagal), untuk PDF pastikan tidak terkunci.');
     });
   };
   ['dragover', 'dragenter'].forEach(ev => dropEl.addEventListener(ev, e => { e.preventDefault(); dropEl.classList.add('serak'); }));
@@ -439,7 +439,65 @@ function initResize() {
   });
 }
 
-/* ---------- uji otomatis (?uji=1) ---------- */
+
+/* ---------- 6. JPG ke PNG / PNG ke JPG ---------- */
+function namaDasar(nama) {
+  return (nama || 'berkas').replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'berkas';
+}
+function initKonverterGambar() {
+  const drop = $('#drop'), input = $('#berkas'), st = $('#status'), arahEl = $('#arah-konversi');
+  if (!drop || !arahEl) return;
+  const kePng = arahEl.value === 'png';
+  let daftar = [], hasil = [];
+  function gambarDaftar() {
+    const el = $('#daftar'); el.innerHTML = '';
+    daftar.forEach((item, i) => {
+      const li = document.createElement('li');
+      const im = document.createElement('img'); im.src = item.url; im.alt = '';
+      const nama = document.createElement('span'); nama.className = 'nama';
+      nama.textContent = (i + 1) + '. ' + item.file.name + ' (' + formatUkuran(item.file.size) + ')';
+      const hapus = document.createElement('button'); hapus.textContent = '✕'; hapus.title = 'Hapus';
+      hapus.addEventListener('click', () => { daftar.splice(i, 1); hasil = []; gambarDaftar(); });
+      li.append(im, nama, hapus); el.appendChild(li);
+    });
+    $('#btn-proses').disabled = daftar.length === 0;
+    $('#btn-unduh').disabled = hasil.length === 0;
+    $('#stat-jumlah').textContent = daftar.length + ' gambar';
+    if (!hasil.length) $('#stat-hasil').textContent = '—';
+  }
+  pasangDrop(drop, input, async files => {
+    const gambar = files.filter(x => x.type.startsWith('image/'));
+    if (!gambar.length) return status(st, 'gagal', 'Berkas itu bukan gambar. Pilih JPG, PNG, atau WebP.');
+    for (const f of gambar) daftar.push({ file: f, img: await muatGambar(f), url: URL.createObjectURL(f) });
+    hasil = []; gambarDaftar();
+    const p = $('#pratinjau'); p.innerHTML = '';
+    const im = document.createElement('img'); im.src = daftar[daftar.length - 1].url; im.alt = 'Gambar dipilih'; p.appendChild(im);
+    status(st, 'info', daftar.length + ' gambar siap diubah ke ' + (kePng ? 'PNG' : 'JPG') + '. Tekan tombol ubah.');
+  });
+  $('#btn-proses').addEventListener('click', async () => {
+    status(st, 'info', 'Mengubah format di perangkat kamu…');
+    try {
+      hasil = [];
+      for (const item of daftar) {
+        const c = kanvas(item.img.naturalWidth, item.img.naturalHeight);
+        const ctx = c.getContext('2d');
+        if (!kePng) { ctx.fillStyle = $('#latar-jpg') ? $('#latar-jpg').value : '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+        ctx.drawImage(item.img, 0, 0);
+        const blob = kePng ? await blobKanvas(c, 'image/png')
+          : await blobKanvas(c, 'image/jpeg', Number(($('#kualitas-jpg') || {}).value || 0.92));
+        hasil.push({ blob, nama: namaDasar(item.file.name) + (kePng ? '.png' : '.jpg') });
+      }
+      const total = hasil.reduce((a, x) => a + x.blob.size, 0);
+      $('#stat-hasil').textContent = formatUkuran(total);
+      $('#btn-unduh').disabled = false;
+      status(st, 'ok', 'Beres! ' + hasil.length + ' gambar jadi ' + (kePng ? 'PNG' : 'JPG') + ' (' + formatUkuran(total) + '). Tekan Unduh Hasil.');
+    } catch (e) { status(st, 'gagal', e.message); }
+  });
+  $('#btn-unduh').addEventListener('click', async () => {
+    for (const h of hasil) { unduhBlob(h.blob, h.nama); await new Promise(r => setTimeout(r, 450)); }
+  });
+}
+
 async function ujiOtomatis() {
   const hasil = {};
   const c = kanvas(1200, 900), ctx = c.getContext('2d');
@@ -486,11 +544,419 @@ async function ujiOtomatis() {
   hasil.pasFoto = pas.width + 'x' + pas.height;
   hasil.pasLolos = pas.width === 354 && pas.height === 472;
 
+  const pngBlob = await blobKanvas(c, 'image/png');
+  hasil.jpgKePngKB = Math.round(pngBlob.size / 1024);
+  hasil.jpgKePngLolos = pngBlob.type === 'image/png' && pngBlob.size > 1000;
+  hasil.pngKeJpgLolos = blobAsli.type === 'image/jpeg';
+  hasil.terbilang = terbilang(1500750);
+  hasil.terbilangLolos = hasil.terbilang === 'satu juta lima ratus ribu tujuh ratus lima puluh';
+  const dokPdf = buatPdfDokumen([{ t: 'CV UJI', s: 16, b: true, rata: 'c' }, { t: 'Isi dokumen uji.', s: 11 }]);
+  const kepalaDok = new TextDecoder().decode(new Uint8Array(await dokPdf.slice(0, 8).arrayBuffer()));
+  hasil.dokumenPdfLolos = kepalaDok.startsWith('%PDF-1.4') && dokPdf.size > 500;
   const el = document.createElement('pre');
   el.id = 'hasil-uji';
   el.textContent = JSON.stringify(hasil, null, 2);
   document.body.appendChild(el);
   document.title = 'UJI-SELESAI';
+}
+
+/* ---------- 7. Dokumen: CV ATS, surat lamaran, invoice & kwitansi ----------
+   Semua isian diproses lokal di browser, tidak disimpan dan tidak diunggah.
+   PDF dibuat langsung di perangkat (teks asli, bisa dicari/dibaca ATS). */
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function rupiah(n) {
+  n = Math.round(Number(n) || 0);
+  return 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+function terbilang(n) {
+  n = Math.floor(Math.abs(Number(n) || 0));
+  if (n === 0) return 'nol';
+  const satuan = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+  function sebut(x) {
+    if (x < 12) return satuan[x];
+    if (x < 20) return sebut(x - 10) + ' belas';
+    if (x < 100) return sebut(Math.floor(x / 10)) + ' puluh' + (x % 10 ? ' ' + sebut(x % 10) : '');
+    if (x < 200) return 'seratus' + (x % 100 ? ' ' + sebut(x % 100) : '');
+    if (x < 1000) return sebut(Math.floor(x / 100)) + ' ratus' + (x % 100 ? ' ' + sebut(x % 100) : '');
+    if (x < 2000) return 'seribu' + (x % 1000 ? ' ' + sebut(x % 1000) : '');
+    if (x < 1000000) return sebut(Math.floor(x / 1000)) + ' ribu' + (x % 1000 ? ' ' + sebut(x % 1000) : '');
+    if (x < 1000000000) return sebut(Math.floor(x / 1000000)) + ' juta' + (x % 1000000 ? ' ' + sebut(x % 1000000) : '');
+    if (x < 1000000000000) return sebut(Math.floor(x / 1000000000)) + ' milyar' + (x % 1000000000 ? ' ' + sebut(x % 1000000000) : '');
+    return sebut(Math.floor(x / 1000000000000)) + ' triliun' + (x % 1000000000000 ? ' ' + sebut(x % 1000000000000) : '');
+  }
+  return sebut(n);
+}
+function tanggalIndonesia(iso) {
+  if (!iso) return '';
+  const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
+    'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const p = String(iso).split('-');
+  if (p.length !== 3) return iso;
+  return Number(p[2]) + ' ' + bulan[Number(p[1]) - 1] + ' ' + p[0];
+}
+function teksPdfAman(s) {
+  return String(s == null ? '' : s)
+    .replace(/[–—]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+    .replace(/•/g, '-').replace(/…/g, '...').replace(/×/g, 'x')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7E]/g, '')
+    .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+}
+/* baris: [{t, s=ukuran, b=tebal, sp=jarak sebelum, rata:'l'|'c'|'r', garis:true}]
+   Mengembalikan Blob PDF A4 dengan teks asli (bukan gambar). */
+function buatPdfDokumen(baris) {
+  const lebar = 595, tinggi = 842, margin = 50, lebarTeks = lebar - margin * 2;
+  const halaman = [[]];
+  let y = tinggi - margin;
+  function bungkus(teks, ukuran, tebal) {
+    const maks = Math.max(10, Math.floor(lebarTeks / (ukuran * (tebal ? 0.56 : 0.52))));
+    const hasil = [];
+    String(teks).split('\n').forEach(par => {
+      if (!par.trim()) { hasil.push(''); return; }
+      let kini = '';
+      par.split(/\s+/).forEach(kata => {
+        if (kini && (kini + ' ' + kata).length > maks) { hasil.push(kini); kini = kata; }
+        else kini = kini ? kini + ' ' + kata : kata;
+        while (kini.length > maks) { hasil.push(kini.slice(0, maks)); kini = kini.slice(maks); }
+      });
+      hasil.push(kini);
+    });
+    return hasil;
+  }
+  baris.forEach(b => {
+    const ukuran = b.s || 11, tebal = !!b.b;
+    y -= (b.sp || 0);
+    if (b.garis) {
+      if (y < margin + 20) { halaman.push([]); y = tinggi - margin; }
+      halaman[halaman.length - 1].push('0.7 w ' + margin + ' ' + y.toFixed(1) +
+        ' m ' + (lebar - margin) + ' ' + y.toFixed(1) + ' l S');
+      y -= 8;
+      return;
+    }
+    bungkus(b.t || '', ukuran, tebal).forEach(potong => {
+      const lh = ukuran * 1.38;
+      if (y - lh < margin) { halaman.push([]); y = tinggi - margin; }
+      y -= lh;
+      if (!potong) return;
+      const lebarKata = potong.length * ukuran * (tebal ? 0.56 : 0.52);
+      let x = margin;
+      if (b.rata === 'c') x = Math.max(margin, (lebar - lebarKata) / 2);
+      if (b.rata === 'r') x = Math.max(margin, lebar - margin - lebarKata);
+      halaman[halaman.length - 1].push('BT /' + (tebal ? 'F2' : 'F1') + ' ' + ukuran +
+        ' Tf ' + x.toFixed(1) + ' ' + y.toFixed(1) + ' Td (' + teksPdfAman(potong) + ') Tj ET');
+    });
+  });
+  const objek = [];
+  objek[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  const anak = halaman.map((_, i) => (5 + i * 2) + ' 0 R').join(' ');
+  objek[2] = '<< /Type /Pages /Kids [' + anak + '] /Count ' + halaman.length + ' >>';
+  objek[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objek[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  halaman.forEach((isi, i) => {
+    const aliran = isi.join('\n');
+    objek[5 + i * 2] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + lebar + ' ' + tinggi +
+      '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (6 + i * 2) + ' 0 R >>';
+    objek[6 + i * 2] = '<< /Length ' + aliran.length + ' >>\nstream\n' + aliran + '\nendstream';
+  });
+  let pdf = '%PDF-1.4\n';
+  const offset = [0];
+  for (let i = 1; i < objek.length; i++) {
+    offset[i] = pdf.length;
+    pdf += i + ' 0 obj\n' + objek[i] + '\nendobj\n';
+  }
+  const awalXref = pdf.length;
+  pdf += 'xref\n0 ' + objek.length + '\n0000000000 65535 f \n';
+  for (let i = 1; i < objek.length; i++)
+    pdf += String(offset[i]).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size ' + objek.length + ' /Root 1 0 R >>\nstartxref\n' + awalXref + '\n%%EOF';
+  return new Blob([pdf], { type: 'application/pdf' });
+}
+function nilai(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function pasangPratinjauDokumen(akarId, bangun) {
+  const akar = document.getElementById(akarId);
+  if (!akar) return null;
+  function segarkan() {
+    const d = bangun();
+    const pv = document.getElementById('pratinjau-dokumen');
+    if (pv) pv.innerHTML = d.html;
+    return d;
+  }
+  akar.querySelectorAll('input,textarea,select').forEach(el => {
+    el.addEventListener('input', segarkan);
+    el.addEventListener('change', segarkan);
+  });
+  segarkan();
+  return segarkan;
+}
+function unduhDokumenPdf(baris, nama, st) {
+  unduhBlob(buatPdfDokumen(baris), nama);
+  if (st) status(st, 'ok', 'PDF "' + nama + '" diunduh. Periksa folder Unduhan, lalu kirim atau cetak.');
+}
+
+/* CV ATS: satu kolom, judul baku, tanpa tabel/foto — ramah sistem ATS. */
+function initCv() {
+  const akar = document.getElementById('form-cv');
+  if (!akar) return;
+  const st = document.getElementById('status');
+  function bangun() {
+    const nama = nilai('cv-nama') || 'Nama Kamu';
+    const jabatan = nilai('cv-jabatan');
+    const kontak = [nilai('cv-email'), nilai('cv-telepon'), nilai('cv-kota')].filter(Boolean).join(' | ');
+    const bagian = [
+      ['Ringkasan', nilai('cv-ringkasan')],
+      ['Pengalaman Kerja', nilai('cv-pengalaman')],
+      ['Pendidikan', nilai('cv-pendidikan')],
+      ['Keahlian', nilai('cv-keahlian')],
+      ['Sertifikat & Bahasa', nilai('cv-sertifikat')]
+    ].filter(([, isi]) => isi);
+    let html = '<h3 class="dok-nama">' + escHtml(nama) + '</h3>';
+    if (jabatan) html += '<p class="dok-jabatan">' + escHtml(jabatan) + '</p>';
+    if (kontak) html += '<p class="dok-kontak">' + escHtml(kontak) + '</p>';
+    const baris = [{ t: nama, s: 20, b: true, rata: 'c' }];
+    if (jabatan) baris.push({ t: jabatan, s: 12, rata: 'c', sp: 2 });
+    if (kontak) baris.push({ t: kontak, s: 10, rata: 'c', sp: 2 });
+    baris.push({ garis: true, sp: 8 });
+    bagian.forEach(([judul, isi]) => {
+      html += '<h4 class="dok-bagian">' + escHtml(judul) + '</h4>';
+      baris.push({ t: judul.toUpperCase(), s: 12, b: true, sp: 10 });
+      isi.split(/\n\s*\n/).forEach(par => {
+        html += '<p>' + escHtml(par).replace(/\n/g, '<br>') + '</p>';
+        par.split('\n').forEach((l, i) =>
+          baris.push({ t: l, s: 11, b: i === 0 && judul !== 'Ringkasan' && judul !== 'Keahlian', sp: i === 0 ? 4 : 0 }));
+      });
+    });
+    if (!bagian.length) html += '<p class="dok-kosong">Isi formulir di samping, CV kamu tampil di sini.</p>';
+    return { html, baris, nama };
+  }
+  const segarkan = pasangPratinjauDokumen('form-cv', bangun);
+  document.getElementById('btn-contoh').addEventListener('click', () => {
+    const contoh = {
+      'cv-nama': 'Budi Santoso', 'cv-jabatan': 'Staf Administrasi',
+      'cv-email': 'budi.santoso@email.com', 'cv-telepon': '0812-3456-7890', 'cv-kota': 'Jakarta',
+      'cv-ringkasan': 'Staf administrasi berpengalaman 3 tahun mengelola arsip, input data, dan laporan harian dengan rapi dan tepat waktu.',
+      'cv-pengalaman': 'Staf Administrasi - PT Contoh Sejahtera (2022-2025)\nMengelola arsip 500+ dokumen, input data penjualan, dan membuat laporan mingguan.\n\nMagang Administrasi - CV Contoh Mandiri (2021-2022)\nMembantu pendataan stok dan pelayanan pelanggan.',
+      'cv-pendidikan': 'SMK Administrasi Perkantoran - SMKN 1 Jakarta (2018-2021)',
+      'cv-keahlian': 'Microsoft Excel, Microsoft Word, Google Sheets, pengarsipan, komunikasi pelanggan',
+      'cv-sertifikat': 'Sertifikat Komputer Perkantoran (2021)\nBahasa Indonesia (aktif), Bahasa Inggris (dasar)'
+    };
+    Object.entries(contoh).forEach(([id, v]) => { document.getElementById(id).value = v; });
+    segarkan();
+    status(st, 'info', 'Contoh terisi. Ganti dengan data kamu sendiri sebelum mengunduh.');
+  });
+  document.getElementById('btn-unduh').addEventListener('click', () => {
+    if (!nilai('cv-nama')) return status(st, 'gagal', 'Isi nama dulu ya, baru CV bisa diunduh.');
+    const d = bangun();
+    unduhDokumenPdf(d.baris, 'CV-' + namaDasar(d.nama) + '.pdf', st);
+  });
+}
+
+/* Surat lamaran kerja resmi. */
+function initSurat() {
+  const akar = document.getElementById('form-surat');
+  if (!akar) return;
+  const st = document.getElementById('status');
+  const tgl = document.getElementById('surat-tanggal');
+  if (tgl && !tgl.value) tgl.value = new Date().toISOString().slice(0, 10);
+  function bangun() {
+    const nama = nilai('surat-nama') || 'Nama Kamu';
+    const kota = nilai('surat-kota');
+    const tanggal = tanggalIndonesia(nilai('surat-tanggal'));
+    const perusahaan = nilai('surat-perusahaan') || 'Nama Perusahaan';
+    const posisi = nilai('surat-posisi') || 'posisi yang dilamar';
+    const penerima = nilai('surat-penerima') || 'Bapak/Ibu HRD';
+    const sumber = nilai('surat-sumber');
+    const pengalaman = nilai('surat-pengalaman');
+    const keahlian = nilai('surat-keahlian');
+    const kontak = [nilai('surat-telepon'), nilai('surat-email')].filter(Boolean).join(' / ');
+    const lampiran = nilai('surat-lampiran') || 'CV, fotokopi KTP, ijazah, dan pas foto';
+    const paragraf = [
+      'Dengan hormat,',
+      'Berdasarkan informasi lowongan' + (sumber ? ' dari ' + sumber : '') +
+        ', saya bermaksud melamar pekerjaan sebagai ' + posisi + ' di ' + perusahaan + '.',
+      pengalaman || 'Saya memiliki semangat belajar tinggi, disiplin, dan mampu bekerja sama dalam tim maupun secara mandiri.',
+      (keahlian ? 'Keahlian yang saya miliki antara lain ' + keahlian + '. ' : '') +
+        'Saya siap mengikuti proses seleksi dan wawancara sesuai jadwal yang Bapak/Ibu tentukan.' +
+        (kontak ? ' Saya dapat dihubungi melalui ' + kontak + '.' : ''),
+      'Sebagai bahan pertimbangan, bersama surat ini saya lampirkan ' + lampiran + '.',
+      'Demikian surat lamaran ini saya buat dengan sebenar-benarnya. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.'
+    ];
+    const kepala = (kota ? kota + ', ' : '') + tanggal;
+    let html = '<p class="dok-kanan">' + escHtml(kepala) + '</p>' +
+      '<p>Hal: Lamaran Pekerjaan sebagai ' + escHtml(posisi) + '</p>' +
+      '<p>Kepada Yth.<br>' + escHtml(penerima) + '<br>' + escHtml(perusahaan) + '<br>di tempat</p>';
+    const baris = [
+      { t: kepala, s: 11, rata: 'r' },
+      { t: 'Hal: Lamaran Pekerjaan sebagai ' + posisi, s: 11, b: true, sp: 14 },
+      { t: 'Kepada Yth.', s: 11, sp: 10 },
+      { t: penerima, s: 11 },
+      { t: perusahaan, s: 11 },
+      { t: 'di tempat', s: 11 }
+    ];
+    paragraf.forEach(p => {
+      html += '<p>' + escHtml(p) + '</p>';
+      baris.push({ t: p, s: 11, sp: 10 });
+    });
+    html += '<p class="dok-ttd">Hormat saya,<br><br><br><strong>' + escHtml(nama) + '</strong></p>';
+    baris.push({ t: 'Hormat saya,', s: 11, sp: 16 });
+    baris.push({ t: nama, s: 11, b: true, sp: 42 });
+    return { html, baris, nama };
+  }
+  const segarkan = pasangPratinjauDokumen('form-surat', bangun);
+  document.getElementById('btn-contoh').addEventListener('click', () => {
+    const contoh = {
+      'surat-nama': 'Budi Santoso', 'surat-kota': 'Jakarta',
+      'surat-perusahaan': 'PT Contoh Sejahtera', 'surat-posisi': 'Staf Administrasi',
+      'surat-penerima': 'Bapak/Ibu HRD', 'surat-sumber': 'situs lowongan kerja',
+      'surat-pengalaman': 'Saya berpengalaman 3 tahun sebagai staf administrasi, terbiasa mengelola arsip, input data, dan membuat laporan harian dengan rapi dan tepat waktu.',
+      'surat-keahlian': 'Microsoft Excel, Microsoft Word, dan pengarsipan dokumen',
+      'surat-telepon': '0812-3456-7890', 'surat-email': 'budi.santoso@email.com',
+      'surat-lampiran': 'CV, fotokopi KTP, ijazah, dan pas foto 3x4'
+    };
+    Object.entries(contoh).forEach(([id, v]) => { document.getElementById(id).value = v; });
+    segarkan();
+    status(st, 'info', 'Contoh terisi. Ganti dengan data kamu sendiri sebelum mengunduh.');
+  });
+  document.getElementById('btn-unduh').addEventListener('click', () => {
+    if (!nilai('surat-nama') || !nilai('surat-perusahaan') || !nilai('surat-posisi'))
+      return status(st, 'gagal', 'Isi nama, perusahaan, dan posisi dulu ya.');
+    const d = bangun();
+    unduhDokumenPdf(d.baris, 'Surat-Lamaran-' + namaDasar(d.nama) + '.pdf', st);
+  });
+}
+
+/* Invoice & kwitansi UMKM dengan terbilang otomatis. */
+function initInvoice() {
+  const akar = document.getElementById('form-invoice');
+  if (!akar) return;
+  const st = document.getElementById('status');
+  const wadahItem = document.getElementById('daftar-item');
+  const tgl = document.getElementById('inv-tanggal');
+  if (tgl && !tgl.value) tgl.value = new Date().toISOString().slice(0, 10);
+  function tambahBaris(nama, qty, harga) {
+    const div = document.createElement('div');
+    div.className = 'item-row';
+    div.innerHTML =
+      '<input type="text" class="item-nama" placeholder="Nama barang/jasa" value="' + escHtml(nama || '') + '">' +
+      '<input type="number" class="item-qty" min="0" step="any" placeholder="Qty" value="' + (qty == null ? 1 : qty) + '">' +
+      '<input type="number" class="item-harga" min="0" step="any" placeholder="Harga satuan (Rp)" value="' + (harga == null ? '' : harga) + '">' +
+      '<button type="button" class="item-hapus" title="Hapus baris">✕</button>';
+    div.querySelector('.item-hapus').addEventListener('click', () => { div.remove(); segarkan(); });
+    div.querySelectorAll('input').forEach(el => el.addEventListener('input', segarkan));
+    wadahItem.appendChild(div);
+  }
+  function hitung() {
+    const items = [...wadahItem.querySelectorAll('.item-row')].map(r => ({
+      nama: r.querySelector('.item-nama').value.trim(),
+      qty: Number(r.querySelector('.item-qty').value) || 0,
+      harga: Number(r.querySelector('.item-harga').value) || 0
+    })).filter(i => i.nama || i.harga);
+    const subtotal = items.reduce((a, i) => a + i.qty * i.harga, 0);
+    const diskon = subtotal * (Number(nilai('inv-diskon')) || 0) / 100;
+    const pajak = (subtotal - diskon) * (Number(nilai('inv-pajak')) || 0) / 100;
+    const ongkir = Number(nilai('inv-ongkir')) || 0;
+    const total = subtotal - diskon + pajak + ongkir;
+    const dibayar = Number(nilai('inv-dibayar')) || 0;
+    return { items, subtotal, diskon, pajak, ongkir, total, dibayar, sisa: total - dibayar };
+  }
+  function bangun() {
+    const mode = nilai('inv-mode') || 'invoice';
+    const kwitansi = mode === 'kwitansi';
+    const usaha = nilai('inv-usaha') || 'Nama Usaha';
+    const alamatUsaha = nilai('inv-alamat-usaha');
+    const teleponUsaha = nilai('inv-telepon-usaha');
+    const nomor = nilai('inv-nomor');
+    const tanggal = tanggalIndonesia(nilai('inv-tanggal'));
+    const jatuhTempo = tanggalIndonesia(nilai('inv-jatuh-tempo'));
+    const pelanggan = nilai('inv-pelanggan') || 'Nama Pelanggan';
+    const alamatPelanggan = nilai('inv-alamat-pelanggan');
+    const catatan = nilai('inv-catatan');
+    const h = hitung();
+    const judul = kwitansi ? 'KWITANSI' : 'INVOICE';
+    let html = '<h3 class="dok-nama">' + escHtml(usaha) + '</h3>';
+    if (alamatUsaha) html += '<p class="dok-kontak">' + escHtml(alamatUsaha) + '</p>';
+    if (teleponUsaha) html += '<p class="dok-kontak">' + escHtml(teleponUsaha) + '</p>';
+    html += '<h4 class="dok-judul">' + judul + (nomor ? ' ' + escHtml(nomor) : '') + '</h4>' +
+      '<p>' + (kwitansi ? 'Sudah terima dari' : 'Tagihan untuk') + ': <strong>' + escHtml(pelanggan) + '</strong>' +
+      (alamatPelanggan ? '<br>' + escHtml(alamatPelanggan) : '') +
+      '<br>Tanggal: ' + escHtml(tanggal) +
+      (!kwitansi && jatuhTempo ? '<br>Jatuh tempo: ' + escHtml(jatuhTempo) : '') + '</p>';
+    const baris = [{ t: usaha, s: 17, b: true, rata: 'c' }];
+    if (alamatUsaha) baris.push({ t: alamatUsaha, s: 10, rata: 'c', sp: 2 });
+    if (teleponUsaha) baris.push({ t: teleponUsaha, s: 10, rata: 'c', sp: 2 });
+    baris.push({ garis: true, sp: 8 });
+    baris.push({ t: judul + (nomor ? ' ' + nomor : ''), s: 14, b: true, rata: 'c', sp: 6 });
+    baris.push({ t: (kwitansi ? 'Sudah terima dari: ' : 'Tagihan untuk: ') + pelanggan, s: 11, sp: 10 });
+    if (alamatPelanggan) baris.push({ t: alamatPelanggan, s: 11 });
+    baris.push({ t: 'Tanggal: ' + tanggal, s: 11 });
+    if (!kwitansi && jatuhTempo) baris.push({ t: 'Jatuh tempo: ' + jatuhTempo, s: 11 });
+    if (h.items.length) {
+      html += '<table class="dok-tabel"><thead><tr><th>Barang/Jasa</th><th>Qty</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody>' +
+        h.items.map(i => '<tr><td>' + escHtml(i.nama) + '</td><td>' + i.qty + '</td><td>' +
+          rupiah(i.harga) + '</td><td>' + rupiah(i.qty * i.harga) + '</td></tr>').join('') +
+        '</tbody></table>';
+      baris.push({ garis: true, sp: 10 });
+      h.items.forEach(i => baris.push({
+        t: i.nama + '  x' + i.qty + '  @ ' + rupiah(i.harga) + '  =  ' + rupiah(i.qty * i.harga), s: 11, sp: 3
+      }));
+      baris.push({ garis: true, sp: 6 });
+    } else {
+      html += '<p class="dok-kosong">Tambahkan barang/jasa di formulir, rincian tampil di sini.</p>';
+    }
+    const ringkas = [['Subtotal', h.subtotal]];
+    if (h.diskon) ringkas.push(['Diskon', -h.diskon]);
+    if (h.pajak) ringkas.push(['Pajak/PPN', h.pajak]);
+    if (h.ongkir) ringkas.push(['Ongkos kirim', h.ongkir]);
+    ringkas.push([kwitansi ? 'Jumlah diterima' : 'Total tagihan', h.total]);
+    if (!kwitansi && h.dibayar) {
+      ringkas.push(['Sudah dibayar', h.dibayar]);
+      ringkas.push(['Sisa tagihan', h.sisa]);
+    }
+    html += '<div class="dok-total">' + ringkas.map(([k, v], i) =>
+      '<div' + (i === ringkas.length - 1 || k.startsWith('Total') || k.startsWith('Jumlah') ? ' class="dok-total-akhir"' : '') +
+      '><span>' + k + '</span><strong>' + rupiah(v) + '</strong></div>').join('') + '</div>';
+    ringkas.forEach(([k, v]) => baris.push({ t: k + ': ' + rupiah(v), s: 11, b: k.startsWith('Total') || k.startsWith('Jumlah') || k.startsWith('Sisa'), rata: 'r', sp: 3 }));
+    const kata = terbilang(h.total);
+    const terbilangTeks = 'Terbilang: ' + kata.charAt(0).toUpperCase() + kata.slice(1) + ' rupiah';
+    html += '<p class="dok-terbilang"><em>' + escHtml(terbilangTeks) + '</em></p>';
+    baris.push({ t: terbilangTeks, s: 11, sp: 12 });
+    if (catatan) {
+      html += '<p>' + escHtml(catatan).replace(/\n/g, '<br>') + '</p>';
+      catatan.split('\n').forEach((l, i) => baris.push({ t: l, s: 11, sp: i === 0 ? 8 : 0 }));
+    }
+    html += '<p class="dok-ttd">' + escHtml(tanggal) + '<br><br><br><strong>' + escHtml(usaha) + '</strong></p>';
+    baris.push({ t: tanggal, s: 11, rata: 'r', sp: 18 });
+    baris.push({ t: usaha, s: 11, b: true, rata: 'r', sp: 42 });
+    return { html, baris, mode, nomor, total: h.total };
+  }
+  tambahBaris('', 1, '');
+  const segarkan = pasangPratinjauDokumen('form-invoice', bangun);
+  document.getElementById('btn-tambah-item').addEventListener('click', () => { tambahBaris('', 1, ''); segarkan(); });
+  document.getElementById('btn-contoh').addEventListener('click', () => {
+    const contoh = {
+      'inv-usaha': 'Toko Contoh Berkah', 'inv-alamat-usaha': 'Jl. Contoh No. 1, Jakarta',
+      'inv-telepon-usaha': '0812-3456-7890', 'inv-nomor': 'INV-001',
+      'inv-pelanggan': 'Budi Santoso', 'inv-alamat-pelanggan': 'Jl. Pelanggan No. 2, Jakarta',
+      'inv-diskon': '0', 'inv-pajak': '0', 'inv-ongkir': '10000', 'inv-dibayar': '0',
+      'inv-catatan': 'Pembayaran via transfer BCA 1234567890 a.n. Toko Contoh Berkah. Terima kasih.'
+    };
+    Object.entries(contoh).forEach(([id, v]) => { document.getElementById(id).value = v; });
+    wadahItem.innerHTML = '';
+    tambahBaris('Kaos polos', 2, 75000);
+    tambahBaris('Sablon logo', 2, 25000);
+    segarkan();
+    status(st, 'info', 'Contoh terisi. Ganti dengan data usaha kamu sendiri sebelum mengunduh.');
+  });
+  document.getElementById('btn-unduh').addEventListener('click', () => {
+    if (!nilai('inv-usaha') || !nilai('inv-pelanggan'))
+      return status(st, 'gagal', 'Isi nama usaha dan pelanggan dulu ya.');
+    const d = bangun();
+    if (d.total <= 0) return status(st, 'gagal', 'Total masih nol. Isi barang/jasa dan harganya dulu.');
+    unduhDokumenPdf(d.baris, (d.mode === 'kwitansi' ? 'Kwitansi' : 'Invoice') +
+      (d.nomor ? '-' + namaDasar(d.nomor) : '') + '.pdf', st);
+  });
 }
 
 /* ---------- iklan overlay (Monetag vignette/in-page push + Adcash) ----------
@@ -527,7 +993,7 @@ function jadwalkanIklanOverlay() {
 document.addEventListener('DOMContentLoaded', () => {
   // Alat dulu, iklan terakhir, dan tiap bagian diisolasi: kegagalan satu
   // slot iklan tidak boleh mematikan unggahan/alat lain di halaman yang sama.
-  [initKompres, initPdf, initQr, initStiker, initResize, pasangSlot, jadwalkanIklanOverlay]
+  [initKompres, initPdf, initQr, initStiker, initResize, initKonverterGambar, initCv, initSurat, initInvoice, pasangSlot, jadwalkanIklanOverlay]
     .forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
   if (new URLSearchParams(location.search).has('uji')) ujiOtomatis();
 });

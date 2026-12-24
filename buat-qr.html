@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#6c3df4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261225a">
+<link rel="stylesheet" href="style.css?v=20261225c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Buat QR AlatGratis", "description": "Buat QR code di browser.", "url": "https://alatgratis.my.id/buat-qr.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "inLanguage": "id"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "QR WiFi ini aman dibagikan?", "acceptedAnswer": {"@type": "Answer", "text": "QR WiFi berisi nama dan kata sandi WiFi dalam bentuk kode. Bagikan hanya ke tamu yang memang boleh memakai jaringanmu, sama seperti memberi kata sandinya langsung."}}, {"@type": "Question", "name": "Kenapa QR saya tidak terbaca kamera?", "acceptedAnswer": {"@type": "Answer", "text": "Pastikan kontras tinggi (gelap di atas putih), jangan potong bingkai putih di sekeliling QR, dan jangan cetak terlalu kecil. QR di sini sudah termasuk bingkai aman 4 kotak."}}, {"@type": "Question", "name": "Berapa panjang teks maksimal?", "acceptedAnswer": {"@type": "Answer", "text": "Sekitar 213 byte untuk koreksi kesalahan tingkat M. Tautan pendek lebih mudah dipindai daripada teks panjang."}}, {"@type": "Question", "name": "Apakah QR ini kedaluwarsa?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. QR statis berisi data langsung, berlaku selamanya selama tautan/tujuanmu masih aktif."}}, {"@type": "Question", "name": "Bisakah membuat QR code untuk link toko atau menu?", "acceptedAnswer": {"@type": "Answer", "text": "Bisa. Pilih Tautan/teks, tempel alamat toko, menu, atau formulir, buat QR, lalu unduh PNG-nya untuk dicetak atau dibagikan."}}, {"@type": "Question", "name": "Apakah QR code ini gratis selamanya?", "acceptedAnswer": {"@type": "Answer", "text": "Iya, QR statis dari alat ini tidak memakai layanan pengalihan berbayar, jadi tidak kedaluwarsa selama alamat tujuanmu tetap aktif."}}]}]}</script>
 </head>
 <body>
@@ -29,6 +29,11 @@
     <nav aria-label="Menu utama">
         <a href="index.html">Beranda</a>
         <a href="kompres-foto.html">Kompres Foto</a>
+        <a href="jpg-ke-png.html">JPG ke PNG</a>
+        <a href="png-ke-jpg.html">PNG ke JPG</a>
+        <a href="cv-ats.html">CV ATS</a>
+        <a href="surat-lamaran.html">Surat Lamaran</a>
+        <a href="invoice-kwitansi.html">Invoice &amp; Kwitansi</a>
         <a href="jpg-ke-pdf.html">JPG ke PDF</a>
         <a href="buat-qr.html" class="aktif">Buat QR</a>
         <a href="stiker-wa.html">Stiker WA</a>
@@ -47,9 +52,22 @@
 <div style="margin:16px 0"><aside class="slot-iklan" data-slot="atas" aria-label="Ruang sponsor">
       <span class="label">Sponsor</span>
       <strong>Butuh alat lain? Semua gratis di sini</strong>
-      <p>Kompres foto, JPG ke PDF, QR, stiker, pas foto — tanpa daftar, tanpa unggah berkas.</p>
+      <p>Kompres foto, ubah JPG/PNG, CV ATS, surat lamaran, invoice, QR, stiker, pas foto — tanpa daftar, tanpa unggah berkas.</p>
       <a href="index.html#alat">Lihat semua alat →</a>
     </aside></div>
+<section class="blok" style="padding:18px 0 0">
+  <div class="panel">
+    <h2>Cara pakai QR, pelan-pelan</h2>
+    <ol class="langkah">
+      <li><div><strong>Pilih jenisnya.</strong> Paling umum <em>Tautan/teks</em> untuk link toko, menu, atau formulir. Pilih <em>WiFi</em> kalau tamu mau langsung tersambung internet, atau <em>Kontak</em> untuk nomor telepon.</div></li>
+      <li><div><strong>Isi tujuannya.</strong> Contoh tautan: alamat toko online kamu. Pastikan tidak salah ketik, karena QR mengikuti persis isi ini.</div></li>
+      <li><div><strong>Tekan Buat QR.</strong> Kotak-kotak hitam putih akan muncul di pratinjau. Warna biru tua paling aman dipindai.</div></li>
+      <li><div><strong>Tekan Unduh PNG.</strong> Gambar QR tersimpan di folder Unduhan, siap dicetak jadi stiker atau dikirim ke pelanggan.</div></li>
+      <li><div><strong>Uji dulu.</strong> Arahkan kamera HP lain ke QR-nya. Kalau tautan yang benar terbuka, QR siap dipakai. Jangan potong bingkai putih di sekelilingnya.</div></li>
+    </ol>
+    <p style="color:var(--muted)"><strong>Penting:</strong> QR dari alat ini hanya membuka tautan/menyambung WiFi/menyimpan kontak. Ini bukan QR pembayaran dan tidak menerima uang. Untuk QRIS pembayaran, pakai QR resmi dari bank atau aplikasi pembayaran kamu.</p>
+  </div>
+</section>
 <section class="kerja">
   <div class="panel">
     <label class="f" for="jenis">Jenis QR</label>
@@ -152,7 +170,7 @@
     <small>© 2026 AlatGratis. Berkas kamu tidak pernah diunggah ke server kami. Ruang sponsor dan afiliasi selalu berlabel jelas.</small>
   </div>
 </footer>
-<script src="qr.js?v=20261225a"></script>
-<script src="app.js?v=20261225a"></script>
+<script src="qr.js?v=20261225c"></script>
+<script src="app.js?v=20261225c"></script>
 </body>
 </html>
