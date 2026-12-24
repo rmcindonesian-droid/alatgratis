@@ -119,3 +119,5 @@ input[type=range]{width:100%;accent-color:var(--violet)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+.slot-iklan{overflow:hidden}.slot-iklan iframe{max-width:100%}

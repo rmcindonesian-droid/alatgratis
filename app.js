@@ -12,7 +12,13 @@ const SLOT = {
   afiliasi: null,
   // AdSense: isi client+slot setelah disetujui Google, lalu muat skrip resmi di halaman.
   adsenseClient: '',
-  adsenseSlot: ''
+  adsenseSlot: '',
+  adsterra: {
+    native: 'f80b83c8d42feb6c068b2e7f281117a4',
+    banner300: '7a4832f96b76df35d00d3b08910b961d',
+    banner320: '8f6ede84896c51b1c9cc4b50e5b5b0c5',
+    banner728: '3466b0702cab78681ed0421de4a32a97'
+  }
 };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -50,9 +56,39 @@ function blobKanvas(c, tipe, kualitas) {
 }
 
 /* ---------- slot sponsor/afiliasi ---------- */
+function bingkaiAdsterra(jenis) {
+  const a = SLOT.adsterra;
+  let lebar, tinggi, isi;
+  if (jenis === 'native') {
+    lebar = Math.min(728, document.documentElement.clientWidth - 56);
+    tinggi = 280;
+    isi = '<script async="async" data-cfasync="false" src="https://bauval.org/21/' + a.native"><\/script>' +
+      '<div id="container-' + a.native + '"></div>';
+  } else {
+    const desktop = jenis === 'atas' && window.innerWidth >= 760;
+    const key = jenis === 'atas' ? (desktop ? a.banner728 : a.banner320) : a.banner300;
+    lebar = jenis === 'atas' ? (desktop ? 728 : 320) : 300;
+    tinggi = jenis === 'atas' ? (desktop ? 90 : 50) : 250;
+    isi = '<script>atOptions={\'key\':\'' + key + '\',\'format\':\'iframe\',\'height\':' + tinggi +
+      ',\'width\':' + lebar + ',\'params\':{}};<\/script>' +
+      '<script src="https://bauval.org/22/' + key"><\/script>';
+  }
+  const frame = document.createElement('iframe');
+  frame.title = 'Iklan sponsor';
+  frame.loading = 'lazy';
+  frame.width = lebar; frame.height = tinggi;
+  frame.style.cssText = 'display:block;margin:8px auto 0;border:0;max-width:100%;overflow:hidden;background:transparent';
+  frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;text-align:center}</style></head><body>' + isi + '</body></html>';
+  return frame;
+}
 function pasangSlot() {
   const peta = { atas: SLOT.sponsorAtas, tengah: SLOT.sponsorTengah, bawah: SLOT.sponsorBawah, afiliasi: SLOT.afiliasi };
   $$('.slot-iklan[data-slot]').forEach(el => {
+    if (['atas', 'tengah', 'bawah'].includes(el.dataset.slot)) {
+      el.innerHTML = '<span class="label">Sponsor</span>';
+      el.appendChild(bingkaiAdsterra(el.dataset.slot === 'tengah' ? 'native' : el.dataset.slot));
+      return;
+    }
     const isi = peta[el.dataset.slot];
     if (isi && isi.tautan) {
       el.innerHTML = '';
