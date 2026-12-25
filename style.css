@@ -187,3 +187,14 @@ textarea{resize:vertical;min-height:44px}
 .promo-cta i{display:inline-block;font-style:normal;animation:promoPanah 1.6s ease-in-out infinite}
 @keyframes promoPanah{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
 @media(max-width:640px){.promo-grid{grid-template-columns:1fr}.promo-kartu{padding:14px}}
+
+/* Iklan Sponsor singkat sebelum unduh (modal dari app.js) */
+.iklan-unduh-latar{position:fixed;inset:0;z-index:9999;background:rgba(23,35,59,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.iklan-unduh{position:relative;background:#fff;border-radius:var(--radius);max-width:360px;width:100%;max-height:92vh;overflow:auto;padding:18px;text-align:center;box-shadow:0 18px 50px rgba(23,35,59,.35);box-sizing:border-box}
+.iklan-unduh .label{display:inline-block;font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--violet)}
+.iklan-unduh p{margin:10px 0 4px;color:var(--muted);font-size:.94rem}
+.iklan-unduh-slot{min-height:120px;display:flex;align-items:center;justify-content:center}
+.iklan-unduh-slot iframe{max-width:100%}
+.iklan-unduh-btn{width:100%;margin-top:12px}
+.iklan-unduh-btn:disabled{opacity:.55;cursor:wait}
+.iklan-unduh-tutup{position:absolute;top:6px;right:10px;border:0;background:transparent;font-size:1.5rem;line-height:1;color:var(--muted);cursor:pointer;padding:6px}

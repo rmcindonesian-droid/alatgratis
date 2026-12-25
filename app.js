@@ -30,13 +30,66 @@ function formatUkuran(bytes) {
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1).replace('.', ',') + ' KB';
   return (bytes / 1024 / 1024).toFixed(2).replace('.', ',') + ' MB';
 }
-function unduhBlob(blob, nama) {
+function unduhLangsung(blob, nama) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = nama;
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+/* Iklan Sponsor singkat sebelum unduh — berlaku semua alat karena semua
+   unduhan lewat unduhBlob(). Aturan jujur: label Sponsor jelas, tombol
+   unduh tetap menuju file asli (bukan iklan), hitung mundur cuma 3 detik,
+   bisa ditutup (klik Unduh lagi = file langsung turun), dan sesudah
+   tampil sekali unduhan berikutnya 90 detik bebas iklan supaya unduh
+   banyak file sekaligus tidak terpotong-potong. */
+let antreanUnduh = [], modalUnduhTerbuka = false, iklanUnduhTerakhir = 0;
+function unduhBlob(blob, nama) {
+  if (modalUnduhTerbuka) { antreanUnduh.push([blob, nama]); return; }
+  if (Date.now() - iklanUnduhTerakhir < 90000) { unduhLangsung(blob, nama); return; }
+  antreanUnduh.push([blob, nama]);
+  tampilIklanUnduh();
+}
+function tampilIklanUnduh() {
+  modalUnduhTerbuka = true;
+  iklanUnduhTerakhir = Date.now();
+  const latar = document.createElement('div');
+  latar.className = 'iklan-unduh-latar';
+  latar.innerHTML =
+    '<div class="iklan-unduh" role="dialog" aria-modal="true" aria-label="Iklan sponsor sebelum unduh">' +
+    '<button type="button" class="iklan-unduh-tutup" aria-label="Tutup iklan">×</button>' +
+    '<span class="label">Sponsor</span>' +
+    '<p>File kamu sudah siap. Iklan sponsor singkat ini yang bikin alatnya tetap gratis.</p>' +
+    '<div class="iklan-unduh-slot"></div>' +
+    '<button type="button" class="btn iklan-unduh-btn" disabled>Tunggu 3 detik…</button>' +
+    '</div>';
+  document.body.appendChild(latar);
+  try { latar.querySelector('.iklan-unduh-slot').appendChild(bingkaiAdsterra('bawah')); } catch (e) { /* iklan gagal muat tidak boleh memblokir unduhan */ }
+  const btn = latar.querySelector('.iklan-unduh-btn');
+  let sisa = 3;
+  const timer = setInterval(() => {
+    sisa--;
+    if (sisa > 0) { btn.textContent = 'Tunggu ' + sisa + ' detik…'; return; }
+    clearInterval(timer);
+    btn.disabled = false;
+    btn.textContent = '⬇ Unduh file sekarang';
+    btn.focus();
+  }, 1000);
+  function tutup() {
+    clearInterval(timer);
+    document.removeEventListener('keydown', esc);
+    latar.remove();
+    modalUnduhTerbuka = false;
+  }
+  function esc(e) { if (e.key === 'Escape') { antreanUnduh = []; tutup(); } }
+  document.addEventListener('keydown', esc);
+  latar.querySelector('.iklan-unduh-tutup').addEventListener('click', () => { antreanUnduh = []; tutup(); });
+  btn.addEventListener('click', () => {
+    const antrean = antreanUnduh; antreanUnduh = [];
+    tutup();
+    antrean.forEach(([blob, nama], i) => setTimeout(() => unduhLangsung(blob, nama), i * 450));
+  });
 }
 function status(el, jenis, teks) {
   if (!el) return;
@@ -292,7 +345,7 @@ function initPdf() {
       const pdf = await buatPDF(daftar, { kertas: $('#kertas').value, marginMm: Number($('#margin').value) || 0 });
       $('#stat-hasil').textContent = formatUkuran(pdf.size);
       unduhBlob(pdf, 'gambar-ke-pdf.pdf');
-      status(st, 'ok', 'PDF beres (' + formatUkuran(pdf.size) + ', ' + daftar.length + ' halaman) dan langsung diunduh.');
+      status(st, 'ok', 'PDF beres (' + formatUkuran(pdf.size) + ', ' + daftar.length + ' halaman). Selesaikan unduhan pada jendela yang muncul.');
     } catch (e) { status(st, 'gagal', e.message); }
   });
 }
@@ -388,7 +441,7 @@ function initStiker() {
     let q = 0.9;
     while (blob.size > 100 * 1024 && q > 0.3) { q -= 0.15; blob = await blobKanvas(c, 'image/webp', q); }
     unduhBlob(blob, 'stiker-512.webp');
-    status(st, 'ok', 'Stiker WebP 512×512 (' + formatUkuran(blob.size) + ') diunduh. Masukkan ke paket stiker lewat aplikasi pembuat stiker di HP kamu.');
+    status(st, 'ok', 'Stiker WebP 512×512 (' + formatUkuran(blob.size) + ') siap diunduh. Masukkan ke paket stiker lewat aplikasi pembuat stiker di HP kamu.');
   });
   $('#btn-unduh-png').addEventListener('click', async () => {
     const c = tampil(); if (c) unduhBlob(await blobKanvas(c, 'image/png'), 'stiker-512.png');
@@ -438,7 +491,7 @@ function initResize() {
     $('#stat-hasil').textContent = w + ' × ' + h + ' px · ' + formatUkuran(blob.size);
     const ext = tipe === 'image/png' ? 'png' : 'jpg';
     unduhBlob(blob, 'foto-' + w + 'x' + h + '.' + ext);
-    status(st, 'ok', 'Beres, hasil ' + w + '×' + h + ' px langsung diunduh. Untuk pas foto cetak, ukuran ini setara 300 dpi.');
+    status(st, 'ok', 'Beres, hasil ' + w + '×' + h + ' px siap diunduh. Untuk pas foto cetak, ukuran ini setara 300 dpi.');
   });
 }
 
@@ -696,7 +749,7 @@ function pasangPratinjauDokumen(akarId, bangun) {
 }
 function unduhDokumenPdf(baris, nama, st) {
   unduhBlob(buatPdfDokumen(baris), nama);
-  if (st) status(st, 'ok', 'PDF "' + nama + '" diunduh. Periksa folder Unduhan, lalu kirim atau cetak.');
+  if (st) status(st, 'ok', 'PDF "' + nama + '" siap diunduh. Sesudah turun, periksa folder Unduhan lalu kirim atau cetak.');
 }
 
 /* CV ATS: satu kolom, judul baku, tanpa tabel/foto — ramah sistem ATS. */
