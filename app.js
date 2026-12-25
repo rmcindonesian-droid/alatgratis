@@ -40,8 +40,8 @@ function unduhLangsung(blob, nama) {
 }
 /* Iklan Sponsor singkat sebelum unduh — berlaku semua alat karena semua
    unduhan lewat unduhBlob(). Aturan jujur: label Sponsor jelas, tombol
-   unduh tetap menuju file asli (bukan iklan), hitung mundur cuma 3 detik,
-   bisa ditutup (klik Unduh lagi = file langsung turun), dan sesudah
+   unduh tetap menuju file asli (bukan iklan), tombol unduh aktif sesudah 5 detik, tombol × jelas,
+   modal menutup otomatis pada 15 detik lalu file turun, dan sesudah
    tampil sekali unduhan berikutnya 90 detik bebas iklan supaya unduh
    banyak file sekaligus tidak terpotong-potong. */
 let antreanUnduh = [], modalUnduhTerbuka = false, iklanUnduhTerakhir = 0;
@@ -62,34 +62,46 @@ function tampilIklanUnduh() {
     '<span class="label">Sponsor</span>' +
     '<p>File kamu sudah siap. Iklan sponsor singkat ini yang bikin alatnya tetap gratis.</p>' +
     '<div class="iklan-unduh-slot"></div>' +
-    '<button type="button" class="btn iklan-unduh-btn" disabled>Tunggu 3 detik…</button>' +
+    '<p class="iklan-unduh-hitung" aria-live="polite">Tombol unduh aktif dalam 5 detik. Modal menutup otomatis dalam 15 detik.</p>' +
+    '<button type="button" class="btn iklan-unduh-btn" disabled>Tunggu 5 detik…</button>' +
     '</div>';
   document.body.appendChild(latar);
   try { latar.querySelector('.iklan-unduh-slot').appendChild(bingkaiAdsterra('bawah')); } catch (e) { /* iklan gagal muat tidak boleh memblokir unduhan */ }
   const btn = latar.querySelector('.iklan-unduh-btn');
-  let sisa = 3;
+  const teksHitung = latar.querySelector('.iklan-unduh-hitung');
+  let sisaAktif = 5, sisaTutup = 15, selesai = false;
   const timer = setInterval(() => {
-    sisa--;
-    if (sisa > 0) { btn.textContent = 'Tunggu ' + sisa + ' detik…'; return; }
-    clearInterval(timer);
-    btn.disabled = false;
-    btn.textContent = '⬇ Unduh file sekarang';
-    btn.focus();
+    sisaTutup--;
+    if (sisaAktif > 0) sisaAktif--;
+    if (sisaAktif === 0 && btn.disabled) {
+      btn.disabled = false;
+      btn.textContent = '⬇ Unduh file sekarang';
+      btn.focus();
+    } else if (sisaAktif > 0) {
+      btn.textContent = 'Tunggu ' + sisaAktif + ' detik…';
+    }
+    teksHitung.textContent = sisaAktif > 0
+      ? 'Tombol unduh aktif dalam ' + sisaAktif + ' detik. Modal menutup otomatis dalam ' + sisaTutup + ' detik.'
+      : 'Modal menutup otomatis dalam ' + sisaTutup + ' detik.';
+    if (sisaTutup <= 0) unduhAntrean();
   }, 1000);
   function tutup() {
+    if (selesai) return;
+    selesai = true;
     clearInterval(timer);
     document.removeEventListener('keydown', esc);
     latar.remove();
     modalUnduhTerbuka = false;
   }
-  function esc(e) { if (e.key === 'Escape') { antreanUnduh = []; tutup(); } }
-  document.addEventListener('keydown', esc);
-  latar.querySelector('.iklan-unduh-tutup').addEventListener('click', () => { antreanUnduh = []; tutup(); });
-  btn.addEventListener('click', () => {
+  function unduhAntrean() {
     const antrean = antreanUnduh; antreanUnduh = [];
     tutup();
     antrean.forEach(([blob, nama], i) => setTimeout(() => unduhLangsung(blob, nama), i * 450));
-  });
+  }
+  function esc(e) { if (e.key === 'Escape') { antreanUnduh = []; tutup(); } }
+  document.addEventListener('keydown', esc);
+  latar.querySelector('.iklan-unduh-tutup').addEventListener('click', () => { antreanUnduh = []; tutup(); });
+  btn.addEventListener('click', unduhAntrean);
 }
 function status(el, jenis, teks) {
   if (!el) return;
