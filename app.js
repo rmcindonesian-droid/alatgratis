@@ -1065,3 +1065,107 @@ document.addEventListener('DOMContentLoaded', () => {
     .forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
   if (new URLSearchParams(location.search).has('uji')) ujiOtomatis();
 });
+
+/* ---------- Sponsor navigasi + iklan nempel bawah ----------
+   Klik tautan internal: modal Sponsor dulu, tombol lanjut aktif 5 detik,
+   tombol × langsung lanjut, auto-lanjut 15 detik. href asli tidak diubah,
+   isi halaman tidak disembunyikan (aman dibaca Google / tanpa JS).
+   Slot atas dipindah jadi bar nempel bawah; bar naik mengikuti keyboard
+   lewat visualViewport supaya pilihan di atas tidak tertutup. */
+(function(){
+  let modalNavTerbuka = false;
+  function lanjut(url){ location.href = url; }
+  function modalNavigasi(url, tujuan){
+    if(modalNavTerbuka) return;
+    modalNavTerbuka = true;
+    const latar = document.createElement('div');
+    latar.className = 'iklan-unduh-latar';
+    latar.innerHTML =
+      '<div class="iklan-unduh" role="dialog" aria-modal="true" aria-label="Iklan sponsor">' +
+      '<button type="button" class="iklan-unduh-tutup" aria-label="Tutup iklan dan lanjut">×</button>' +
+      '<span class="label">Sponsor</span>' +
+      '<p>Iklan sponsor singkat ini yang bikin alatnya tetap gratis.</p>' +
+      '<div class="iklan-unduh-slot"></div>' +
+      '<p class="iklan-unduh-hitung" aria-live="polite">Tombol lanjut aktif dalam 5 detik. Otomatis lanjut dalam 15 detik.</p>' +
+      '<button type="button" class="btn iklan-unduh-btn" disabled>Tunggu 5 detik…</button>' +
+      '</div>';
+    document.body.appendChild(latar);
+    try{ latar.querySelector('.iklan-unduh-slot').appendChild(bingkaiAdsterra('bawah')); }catch(e){}
+    const btn = latar.querySelector('.iklan-unduh-btn');
+    const teks = latar.querySelector('.iklan-unduh-hitung');
+    let sisaAktif = 5, sisaLanjut = 15, selesai = false;
+    const pergi = () => { if(selesai) return; selesai = true; clearInterval(timer); lanjut(url); };
+    const timer = setInterval(() => {
+      sisaLanjut--; if(sisaAktif > 0) sisaAktif--;
+      if(sisaAktif === 0 && btn.disabled){
+        btn.disabled = false;
+        btn.textContent = 'Lanjut' + (tujuan ? ' ke ' + tujuan : '') + ' →';
+        btn.focus();
+      } else if(sisaAktif > 0) btn.textContent = 'Tunggu ' + sisaAktif + ' detik…';
+      teks.textContent = sisaAktif > 0
+        ? 'Tombol lanjut aktif dalam ' + sisaAktif + ' detik. Otomatis lanjut dalam ' + sisaLanjut + ' detik.'
+        : 'Otomatis lanjut dalam ' + sisaLanjut + ' detik.';
+      if(sisaLanjut <= 0) pergi();
+    }, 1000);
+    latar.querySelector('.iklan-unduh-tutup').addEventListener('click', pergi);
+    btn.addEventListener('click', pergi);
+    latar.addEventListener('click', e => { if(e.target === latar) pergi(); });
+    document.addEventListener('keydown', function esc(e){
+      if(e.key === 'Escape'){ document.removeEventListener('keydown', esc); pergi(); }
+    });
+    latar.querySelector('.iklan-unduh-tutup').focus();
+  }
+  document.addEventListener('click', e => {
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if(!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    let url;
+    try{ url = new URL(a.getAttribute('href'), location.href); }catch(err){ return; }
+    if(url.origin !== location.origin) return;
+    if(!/(\.html|\/)$/.test(url.pathname)) return;
+    if(url.pathname === location.pathname && url.search === location.search) return;
+    e.preventDefault();
+    const tujuan = (a.textContent || '').replace(/\s+/g,' ').trim().slice(0, 42);
+    modalNavigasi(url.href, tujuan);
+  });
+
+  function pasangNempelBawah(){
+    try{ if(sessionStorage.getItem('alatgratis-nempel-bawah-tutup')) return; }catch(e){}
+    const bar = document.createElement('aside');
+    bar.className = 'iklan-nempel-bawah';
+    bar.setAttribute('aria-label', 'Iklan sponsor');
+    bar.innerHTML = '<span class="iklan-nempel-label">Sponsor</span>' +
+      '<button type="button" class="iklan-nempel-x" aria-label="Tutup iklan bawah">×</button>' +
+      '<div class="iklan-nempel-isi"></div>';
+    const isi = bar.querySelector('.iklan-nempel-isi');
+    const slotAtas = document.querySelector('.slot-iklan[data-slot="atas"]');
+    if(slotAtas){
+      const induk = slotAtas.parentElement;
+      isi.appendChild(slotAtas);
+      slotAtas.classList.add('slot-dipindah-bawah');
+      if(induk && induk.children.length === 0) induk.style.display = 'none';
+    } else {
+      try{ isi.appendChild(bingkaiAdsterra('atas')); }catch(e){}
+    }
+    document.body.appendChild(bar);
+    const atur = () => {
+      const vv = window.visualViewport;
+      const naik = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      bar.style.bottom = naik + 'px';
+      document.body.style.paddingBottom = (bar.offsetHeight + 10) + 'px';
+    };
+    atur();
+    window.addEventListener('resize', atur);
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize', atur);
+      window.visualViewport.addEventListener('scroll', atur);
+    }
+    document.addEventListener('focusin', () => setTimeout(atur, 60));
+    document.addEventListener('focusout', () => setTimeout(atur, 60));
+    bar.querySelector('.iklan-nempel-x').addEventListener('click', () => {
+      try{ sessionStorage.setItem('alatgratis-nempel-bawah-tutup','1'); }catch(e){}
+      bar.remove(); document.body.style.paddingBottom = '';
+    });
+  }
+  document.addEventListener('DOMContentLoaded', pasangNempelBawah);
+})();
