@@ -212,3 +212,6 @@ html,body{overflow-x:clip}
 .iklan-nempel-isi iframe{max-width:100%}
 .iklan-nempel-isi .slot-iklan{border:0;background:transparent;padding:0;margin:0;max-width:100%}
 .iklan-nempel-isi .slot-iklan .label{display:none}
+
+.slot-iklan.slot-kosong{display:none!important}
+.slot-iklan.slot-menunggu{max-height:76px;overflow:hidden}

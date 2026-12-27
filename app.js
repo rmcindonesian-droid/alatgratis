@@ -171,6 +171,30 @@ function pasangSlot() {
   });
 }
 
+/* Slot kosong jangan jadi kotak putih: cek kreatif nyata di iframe,
+   collapse sesudah 6-9 detik bila jaringan no-fill, buka lagi bila terisi. */
+function slotTerisi(el) {
+  for (const n of el.querySelectorAll('iframe')) {
+    if (!n.srcdoc) continue;
+    try {
+      const d = n.contentDocument;
+      const isi = d && d.body && d.body.querySelector('iframe,img,a,ins');
+      if (isi) { const r = isi.getBoundingClientRect(); if (r.width > 40 && r.height > 20) return true; }
+    } catch (e) {}
+  }
+  return false;
+}
+function rapikanSlotKosong() {
+  $$('.slot-iklan[data-slot]:not(.promo-sendiri)').forEach(el => {
+    const terisi = slotTerisi(el);
+    el.classList.toggle('slot-kosong', !terisi);
+    el.classList.toggle('slot-menunggu', !terisi);
+  });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  [6000, 9000, 15000].forEach(ms => setTimeout(rapikanSlotKosong, ms));
+});
+
 /* ---------- dropzone umum ---------- */
 function pasangDrop(dropEl, inputEl, terima) {
   if (!dropEl || !inputEl) return;
