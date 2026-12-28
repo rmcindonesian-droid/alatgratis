@@ -1061,8 +1061,7 @@ let iklanOverlayDimuat = false;
 function muatIklanOverlay() {
   if (iklanOverlayDimuat) return;
   iklanOverlayDimuat = true;
-  [['12561380', 'https://n6wxm.com/vignette.min.js'],
-   ['12561413', 'https://nap5k.com/tag.min.js']].forEach(([zone, src]) => {
+  [['12561413', 'https://nap5k.com/tag.min.js']].forEach(([zone, src]) => {
     const s = document.createElement('script');
     s.dataset.zone = zone; s.src = src; s.async = true;
     document.head.appendChild(s);
