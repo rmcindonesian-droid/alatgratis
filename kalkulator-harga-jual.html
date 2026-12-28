@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Harga Jual & HPP UMKM — Margin, Marketplace, BEP</title>
+<meta name="description" content="Hitung HPP dan harga jual UMKM gratis: bahan, kemasan, tenaga, target margin, potongan marketplace, diskon promo, laba per unit, dan titik impas BEP.">
+<link rel="canonical" href="https://alatgratis.my.id/kalkulator-harga-jual.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="AlatGratis">
+<meta property="og:title" content="Kalkulator Harga Jual & HPP UMKM — Margin, Marketplace, BEP">
+<meta property="og:description" content="Harga jual yang tetap untung sesudah potongan marketplace dan diskon. Gratis, tanpa daftar, hitungan di browser.">
+<meta property="og:url" content="https://alatgratis.my.id/kalkulator-harga-jual.html">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary"><meta name="theme-color" content="#6c3df4">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css?v=20261225k">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Kalkulator Harga Jual & HPP UMKM","url":"https://alatgratis.my.id/kalkulator-harga-jual.html","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"inLanguage":"id"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Margin dan markup bedanya apa?","acceptedAnswer":{"@type":"Answer","text":"Margin adalah laba dibagi harga jual. Markup adalah laba dibagi HPP. Margin 30% berarti 30% dari harga jual adalah laba."}},{"@type":"Question","name":"Bagaimana harga jual di marketplace?","acceptedAnswer":{"@type":"Answer","text":"Harga jual = HPP dibagi (1 - margin - potongan marketplace), supaya laba tetap utuh sesudah potongan."}},{"@type":"Question","name":"Apakah data usaha disimpan?","acceptedAnswer":{"@type":"Answer","text":"Tidak. Hitungan hanya di browser perangkatmu."}}]}]}</script>
+<link rel="alternate" type="application/atom+xml" title="AlatGratis" href="https://alatgratis.my.id/feed.xml">
+</head>
+<body>
+<header class="site"><div class="wrap nav">
+<a class="logo" href="./"><span class="logo-mark">🧰</span>Alat<b>Gratis</b></a>
+<nav aria-label="Menu utama"><a href="./">Beranda</a><a href="kompres-foto.html">Kompres Foto</a><a href="cv-ats.html">CV ATS</a><a href="invoice-kwitansi.html">Invoice &amp; Kwitansi</a><a href="kalkulator-harga-jual.html" class="aktif">Harga Jual</a><a href="buat-qr.html">Buat QR</a><a href="stiker-wa.html">Stiker WA</a><a href="alat-harian.html">Alat Harian</a></nav>
+</div></header>
+<main class="wrap">
+<section class="alat-hero"><div class="crumb"><a href="./">Beranda</a> › Kalkulator Harga Jual</div>
+<h1>Kalkulator Harga Jual &amp; HPP UMKM</h1>
+<p>Buat penjual warung, makanan, reseller, dan toko online: masukkan modal per unit, target untung, dan potongan marketplace. Harga jual saran terhitung supaya laba tetap utuh, bukan asal ikut harga tetangga.</p></section>
+<div style="margin:16px 0"><aside class="slot-iklan" data-slot="atas" aria-label="Ruang sponsor"><span class="label">Sponsor</span></aside></div>
+<section class="kerja"><div class="panel">
+<label class="f" for="hj-bahan">Bahan / harga beli per unit (Rp)</label><input type="number" id="hj-bahan" value="8000" min="0">
+<label class="f" for="hj-kemasan">Kemasan + ongkir masuk per unit (Rp)</label><input type="number" id="hj-kemasan" value="1000" min="0">
+<label class="f" for="hj-tenaga">Tenaga + gas/listrik per unit (Rp)</label><input type="number" id="hj-tenaga" value="1000" min="0">
+<label class="f" for="hj-margin">Target margin dari harga jual (%)</label><input type="number" id="hj-margin" value="30" min="0" max="90">
+<label class="f" for="hj-potongan">Potongan marketplace / ojol (%)</label><input type="number" id="hj-potongan" value="10" min="0" max="90">
+<label class="f" for="hj-diskon">Diskon promo yang kamu tanggung (%)</label><input type="number" id="hj-diskon" value="0" min="0" max="90">
+<label class="f" for="hj-tetap">Biaya tetap per bulan (Rp, untuk BEP)</label><input type="number" id="hj-tetap" value="1000000" min="0">
+<div class="hasil" id="hj-hasil" style="margin-top:16px">—</div>
+<p class="kecil">Rumus: HPP = bahan + kemasan + tenaga. Harga jual = HPP ÷ (1 − margin − potongan). Harga coret promo = harga jual ÷ (1 − diskon). Cek tarif potongan persis di dashboard penjualmu, karena beda kategori dan program.</p>
+</div></section>
+<section class="blok"><h2>Margin bukan markup</h2>
+<p>Kesalahan paling sering: HPP Rp10.000 ditambah 30% jadi Rp13.000, lalu merasa marginnya 30%. Padahal laba Rp3.000 dari harga jual Rp13.000 adalah margin 23%. Kalau target margin benar 30%, harga jualnya Rp10.000 ÷ 0,7 = <strong>Rp14.286</strong>. Di marketplace yang memotong 10%, harga pasang harus Rp10.000 ÷ (1 − 0,3 − 0,1) = <strong>Rp16.667</strong> supaya laba bersih tetap 30%.</p>
+<p>Sudah dapat harga? Buat <a href="invoice-kwitansi.html">invoice dan kwitansi</a> buat pelanggan, <a href="buat-qr.html">QR pembayaran/menu</a> buat etalase, dan <a href="kompres-foto.html">kompres foto produk</a> biar katalog ringan dibuka. Jualan sambil chat bisa pakai <a href="https://rmcindonesian.biz.id/chatvara.html">Chatvara</a> dengan etalase toko di dalam chat.</p></section>
+<section class="blok"><h2>Contoh warung dan reseller</h2>
+<p><strong>Makanan:</strong> satu resep jadi 20 porsi, bahan Rp90.000, kemasan Rp20.000, gas dan tenaga Rp30.000. HPP per porsi = Rp140.000 ÷ 20 = Rp7.000. Target margin 40% tanpa potongan: harga jual Rp11.667, bulatkan Rp12.000. <strong>Reseller:</strong> beli Rp50.000, ongkir masuk dan kemasan Rp5.000, HPP Rp55.000. Margin 25% dan potongan marketplace 8%: harga pasang Rp55.000 ÷ 0,67 = Rp82.090. Kalau mau diskon coret 20% yang kamu tanggung, harga coretnya Rp102.612.</p>
+<p>Titik impas (BEP) menunjukkan berapa unit harus terjual sebulan untuk menutup biaya tetap seperti sewa dan gaji. Kalau BEP jauh di atas penjualan nyata, yang diperbaiki harga, HPP, atau biaya tetapnya — bukan menambah diskon.</p></section>
+<div style="margin:18px 0 6px"><aside class="slot-iklan" data-slot="bawah" aria-label="Ruang sponsor"><span class="label">Sponsor</span></aside></div>
+</main>
+<footer class="site"><div class="wrap"><div class="foot">
+<div><strong style="color:#fff;font-size:1.15rem">AlatGratis</strong><br>Alat berkas gratis, cepat, dan privat — semua proses di perangkat kamu.</div>
+<nav aria-label="Menu bawah"><a href="./">Beranda</a><a href="privasi.html">Privasi</a><a href="syarat.html">Syarat</a><a href="kontak.html">Kontak</a></nav></div>
+<small>© 2026 AlatGratis. Hitungan di perangkat kamu, tidak disimpan. Ruang sponsor selalu berlabel jelas.</small></div></footer>
+<script>
+(function(){function n(id){return Number(document.getElementById(id).value)||0}function rp(x){return 'Rp'+Math.round(x).toLocaleString('id-ID')}
+function hitung(){var hpp=n('hj-bahan')+n('hj-kemasan')+n('hj-tenaga');var m=n('hj-margin')/100,f=n('hj-potongan')/100,d=n('hj-diskon')/100;
+var sisa=1-m-f;var el=document.getElementById('hj-hasil');
+if(hpp<=0||sisa<=0.05){el.innerHTML='HPP '+rp(hpp)+'<br>Margin + potongan terlalu besar, harga jual tidak masuk akal. Turunkan targetnya.';return}
+var harga=hpp/sisa,bulat=Math.ceil(harga/500)*500,laba=bulat*(1-f)-hpp,coret=d>0?bulat/(1-d):bulat;
+var bep=laba>0?Math.ceil(n('hj-tetap')/laba):0;
+el.innerHTML='HPP per unit <strong>'+rp(hpp)+'</strong><br>Harga jual saran <strong>'+rp(harga)+'</strong> · dibulatkan <strong>'+rp(bulat)+'</strong>'+(d>0?'<br>Harga coret sebelum diskon '+rp(coret):'')+'<br>Laba bersih per unit sesudah potongan ± <strong>'+rp(laba)+'</strong>'+(bep>0?'<br>Titik impas ± <strong>'+bep.toLocaleString('id-ID')+' unit/bulan</strong>':'');}
+['hj-bahan','hj-kemasan','hj-tenaga','hj-margin','hj-potongan','hj-diskon','hj-tetap'].forEach(function(id){document.getElementById(id).addEventListener('input',hitung)});hitung();})();
+</script>
+<script src="app.js?v=20261225k"></script>
+</body></html>
