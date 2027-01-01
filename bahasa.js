@@ -19,6 +19,10 @@
   var bahasa = pilihBahasa();
   document.documentElement.lang = bahasa;
   document.documentElement.dir = bahasa === "ar" ? "rtl" : "ltr";
+  if (bahasa === "ar") {
+    var logo = document.querySelector(".logo");
+    if (logo) logo.style.direction = "ltr"; /* merek AlatGratis tidak terbalik */
+  }
   window.__bahasaAktif = bahasa;
   if (bahasa === "id") return;
 
