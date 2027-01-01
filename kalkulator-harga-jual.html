@@ -73,6 +73,6 @@ var bep=laba>0?Math.ceil(n('hj-tetap')/laba):0;
 el.innerHTML='HPP per unit <strong>'+rp(hpp)+'</strong><br>Harga jual saran <strong>'+rp(harga)+'</strong> · dibulatkan <strong>'+rp(bulat)+'</strong>'+(d>0?'<br>Harga coret sebelum diskon '+rp(coret):'')+'<br>Laba bersih per unit sesudah potongan ± <strong>'+rp(laba)+'</strong>'+(bep>0?'<br>Titik impas ± <strong>'+bep.toLocaleString('id-ID')+' unit/bulan</strong>':'');}
 ['hj-bahan','hj-kemasan','hj-tenaga','hj-margin','hj-potongan','hj-diskon','hj-tetap'].forEach(function(id){document.getElementById(id).addEventListener('input',hitung)});hitung();})();
 </script>
-<script src="app.js?v=20261225k"></script>
-<script src="bahasa.js" defer></script>
+<script src="app.js?v=20270101a"></script>
+<script src="bahasa.js?v=20270101a" defer></script>
 </body></html>

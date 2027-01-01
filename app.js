@@ -23,12 +23,41 @@ const SLOT = {
 };
 
 const $ = (s, r = document) => r.querySelector(s);
+/* Terjemahan isi penuh (bahasa.js): pesan status & contoh isian ikut bahasa aktif. */
+const T = s => (window.__t ? window.__t(s) : s);
+const EN_DOK = {'Nama Kamu':'Your Name','Nama Perusahaan':'Company Name','Nama Usaha':'Business Name',
+'Nama Pelanggan':'Customer Name','posisi yang dilamar':'the position applied for','Bapak/Ibu HRD':'Dear Hiring Manager',
+'Ringkasan':'Summary','Pengalaman Kerja':'Work Experience','Pendidikan':'Education','Keahlian':'Skills',
+'Sertifikat & Bahasa':'Certificates & Languages','KWITANSI':'RECEIPT','Sudah terima dari':'Received from',
+'Tagihan untuk':'Billed to','Tanggal:':'Date:','Jatuh tempo:':'Due date:','Subtotal':'Subtotal',
+'Diskon':'Discount','Pajak/PPN':'Tax/VAT','Ongkos kirim':'Shipping','Jumlah diterima':'Amount received',
+'Total tagihan':'Total due','Sudah dibayar':'Already paid','Sisa tagihan':'Balance due','Terbilang:':'Amount in words:',
+'Hal: Lamaran Pekerjaan sebagai':'Subject: Job Application for','Kepada Yth.':'Dear Sir/Madam','di tempat':'',
+'Hormat saya,':'Sincerely,','Dengan hormat,':'Dear Sir/Madam,',
+'Berdasarkan informasi lowongan':'Based on the job vacancy information','dari':'from',
+', saya bermaksud melamar pekerjaan sebagai':', I would like to apply for the position of','di':'at',
+'Saya memiliki semangat belajar tinggi, disiplin, dan mampu bekerja sama dalam tim maupun secara mandiri.':'I am eager to learn, disciplined, and able to work well both in a team and independently.',
+'Keahlian yang saya miliki antara lain':'My skills include',
+'Saya siap mengikuti proses seleksi dan wawancara sesuai jadwal yang Bapak/Ibu tentukan.':'I am ready to join the selection process and interview at your scheduled time.',
+'Saya dapat dihubungi melalui':'I can be reached at',
+'Sebagai bahan pertimbangan, bersama surat ini saya lampirkan':'For your consideration, I have attached',
+'Demikian surat lamaran ini saya buat dengan sebenar-benarnya. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.':'This application letter is made truthfully. Thank you for your attention.',
+'CV, fotokopi KTP, ijazah, dan pas foto':'CV, copy of ID card, diploma, and ID photo'};
+const LATIN = ['id','en','es','pt','de','fr'];
+const Tpdf = s => {
+  const b = window.__bahasaAktif || 'id';
+  if (b === 'id') return s;
+  if (LATIN.includes(b)) return T(s);
+  return EN_DOK[s] != null ? EN_DOK[s] : s;
+};
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 function formatUkuran(bytes) {
+  const koma = !window.__bahasaAktif || window.__bahasaAktif === 'id';
+  const des = n => koma ? n.replace('.', ',') : n;
   if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1).replace('.', ',') + ' KB';
-  return (bytes / 1024 / 1024).toFixed(2).replace('.', ',') + ' MB';
+  if (bytes < 1024 * 1024) return des((bytes / 1024).toFixed(1)) + ' KB';
+  return des((bytes / 1024 / 1024).toFixed(2)) + ' MB';
 }
 function unduhLangsung(blob, nama) {
   const a = document.createElement('a');
@@ -106,7 +135,7 @@ function tampilIklanUnduh() {
 function status(el, jenis, teks) {
   if (!el) return;
   el.className = 'status ' + jenis;
-  el.textContent = teks;
+  el.textContent = window.__t ? window.__t(teks) : teks;
 }
 async function muatGambar(file) {
   const url = URL.createObjectURL(file);
@@ -681,6 +710,23 @@ function terbilang(n) {
   }
   return sebut(n);
 }
+function terbilangInggris(n) {
+  n = Math.floor(Math.abs(n));
+  if (n === 0) return 'zero';
+  const satu = ['','one','two','three','four','five','six','seven','eight','nine','ten',
+    'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const puluh = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  function sebut(x) {
+    if (x < 20) return satu[x];
+    if (x < 100) return puluh[Math.floor(x / 10)] + (x % 10 ? '-' + satu[x % 10] : '');
+    if (x < 1000) return satu[Math.floor(x / 100)] + ' hundred' + (x % 100 ? ' ' + sebut(x % 100) : '');
+    const skala = [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million'], [1e3, 'thousand']];
+    for (const [nilai, nama] of skala)
+      if (x >= nilai) return sebut(Math.floor(x / nilai)) + ' ' + nama + (x % nilai ? ' ' + sebut(x % nilai) : '');
+    return '';
+  }
+  return sebut(n);
+}
 function tanggalIndonesia(iso) {
   if (!iso) return '';
   const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
@@ -812,8 +858,8 @@ function initCv() {
     if (kontak) baris.push({ t: kontak, s: 10, rata: 'c', sp: 2 });
     baris.push({ garis: true, sp: 8 });
     bagian.forEach(([judul, isi]) => {
-      html += '<h4 class="dok-bagian">' + escHtml(judul) + '</h4>';
-      baris.push({ t: judul.toUpperCase(), s: 12, b: true, sp: 10 });
+      html += '<h4 class="dok-bagian">' + escHtml(T(judul)) + '</h4>';
+      baris.push({ t: Tpdf(judul).toUpperCase(), s: 12, b: true, sp: 10 });
       isi.split(/\n\s*\n/).forEach(par => {
         html += '<p>' + escHtml(par).replace(/\n/g, '<br>') + '</p>';
         par.split('\n').forEach((l, i) =>
@@ -826,13 +872,13 @@ function initCv() {
   const segarkan = pasangPratinjauDokumen('form-cv', bangun);
   document.getElementById('btn-contoh').addEventListener('click', () => {
     const contoh = {
-      'cv-nama': 'Budi Santoso', 'cv-jabatan': 'Staf Administrasi',
+      'cv-nama': 'Budi Santoso', 'cv-jabatan': T('Staf Administrasi'),
       'cv-email': 'budi.santoso@email.com', 'cv-telepon': '0812-3456-7890', 'cv-kota': 'Jakarta',
-      'cv-ringkasan': 'Staf administrasi berpengalaman 3 tahun mengelola arsip, input data, dan laporan harian dengan rapi dan tepat waktu.',
-      'cv-pengalaman': 'Staf Administrasi - PT Contoh Sejahtera (2022-2025)\nMengelola arsip 500+ dokumen, input data penjualan, dan membuat laporan mingguan.\n\nMagang Administrasi - CV Contoh Mandiri (2021-2022)\nMembantu pendataan stok dan pelayanan pelanggan.',
-      'cv-pendidikan': 'SMK Administrasi Perkantoran - SMKN 1 Jakarta (2018-2021)',
-      'cv-keahlian': 'Microsoft Excel, Microsoft Word, Google Sheets, pengarsipan, komunikasi pelanggan',
-      'cv-sertifikat': 'Sertifikat Komputer Perkantoran (2021)\nBahasa Indonesia (aktif), Bahasa Inggris (dasar)'
+      'cv-ringkasan': T('Staf administrasi berpengalaman 3 tahun mengelola arsip, input data, dan laporan harian dengan rapi dan tepat waktu.'),
+      'cv-pengalaman': T('Staf Administrasi - PT Contoh Sejahtera (2022-2025)') + '\n' + T('Mengelola arsip 500+ dokumen, input data penjualan, dan membuat laporan mingguan.') + '\n\n' + T('Magang Administrasi - CV Contoh Mandiri (2021-2022)') + '\n' + T('Membantu pendataan stok dan pelayanan pelanggan.'),
+      'cv-pendidikan': T('SMK Administrasi Perkantoran - SMKN 1 Jakarta (2018-2021)'),
+      'cv-keahlian': T('Microsoft Excel, Microsoft Word, Google Sheets, pengarsipan, komunikasi pelanggan'),
+      'cv-sertifikat': T('Sertifikat Komputer Perkantoran (2021)') + '\n' + T('Bahasa Indonesia (aktif), Bahasa Inggris (dasar)')
     };
     Object.entries(contoh).forEach(([id, v]) => { document.getElementById(id).value = v; });
     segarkan();
@@ -857,42 +903,44 @@ function initSurat() {
     const kota = nilai('surat-kota');
     const tanggal = tanggalIndonesia(nilai('surat-tanggal'));
     const perusahaan = nilai('surat-perusahaan') || 'Nama Perusahaan';
-    const posisi = nilai('surat-posisi') || 'posisi yang dilamar';
-    const penerima = nilai('surat-penerima') || 'Bapak/Ibu HRD';
+    const posisi = nilai('surat-posisi') || T('posisi yang dilamar');
+    const penerima = nilai('surat-penerima') || T('Bapak/Ibu HRD');
     const sumber = nilai('surat-sumber');
     const pengalaman = nilai('surat-pengalaman');
     const keahlian = nilai('surat-keahlian');
     const kontak = [nilai('surat-telepon'), nilai('surat-email')].filter(Boolean).join(' / ');
-    const lampiran = nilai('surat-lampiran') || 'CV, fotokopi KTP, ijazah, dan pas foto';
-    const paragraf = [
-      'Dengan hormat,',
-      'Berdasarkan informasi lowongan' + (sumber ? ' dari ' + sumber : '') +
-        ', saya bermaksud melamar pekerjaan sebagai ' + posisi + ' di ' + perusahaan + '.',
-      pengalaman || 'Saya memiliki semangat belajar tinggi, disiplin, dan mampu bekerja sama dalam tim maupun secara mandiri.',
-      (keahlian ? 'Keahlian yang saya miliki antara lain ' + keahlian + '. ' : '') +
-        'Saya siap mengikuti proses seleksi dan wawancara sesuai jadwal yang Bapak/Ibu tentukan.' +
-        (kontak ? ' Saya dapat dihubungi melalui ' + kontak + '.' : ''),
-      'Sebagai bahan pertimbangan, bersama surat ini saya lampirkan ' + lampiran + '.',
-      'Demikian surat lamaran ini saya buat dengan sebenar-benarnya. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.'
+    const lampiran = nilai('surat-lampiran') || T('CV, fotokopi KTP, ijazah, dan pas foto');
+    const buatParagraf = F => [
+      F('Dengan hormat,'),
+      F('Berdasarkan informasi lowongan') + (sumber ? ' ' + F('dari') + ' ' + sumber : '') +
+        F(', saya bermaksud melamar pekerjaan sebagai') + ' ' + posisi + ' ' + F('di') + ' ' + perusahaan + '.',
+      pengalaman || F('Saya memiliki semangat belajar tinggi, disiplin, dan mampu bekerja sama dalam tim maupun secara mandiri.'),
+      (keahlian ? F('Keahlian yang saya miliki antara lain') + ' ' + keahlian + '. ' : '') +
+        F('Saya siap mengikuti proses seleksi dan wawancara sesuai jadwal yang Bapak/Ibu tentukan.') +
+        (kontak ? ' ' + F('Saya dapat dihubungi melalui') + ' ' + kontak + '.' : ''),
+      F('Sebagai bahan pertimbangan, bersama surat ini saya lampirkan') + ' ' + lampiran + '.',
+      F('Demikian surat lamaran ini saya buat dengan sebenar-benarnya. Atas perhatian Bapak/Ibu, saya ucapkan terima kasih.')
     ];
+    const paragraf = buatParagraf(T);
+    const paragrafPdf = buatParagraf(Tpdf);
     const kepala = (kota ? kota + ', ' : '') + tanggal;
     let html = '<p class="dok-kanan">' + escHtml(kepala) + '</p>' +
       '<p>Hal: Lamaran Pekerjaan sebagai ' + escHtml(posisi) + '</p>' +
       '<p>Kepada Yth.<br>' + escHtml(penerima) + '<br>' + escHtml(perusahaan) + '<br>di tempat</p>';
     const baris = [
       { t: kepala, s: 11, rata: 'r' },
-      { t: 'Hal: Lamaran Pekerjaan sebagai ' + posisi, s: 11, b: true, sp: 14 },
-      { t: 'Kepada Yth.', s: 11, sp: 10 },
+      { t: Tpdf('Hal: Lamaran Pekerjaan sebagai') + ' ' + posisi, s: 11, b: true, sp: 14 },
+      { t: Tpdf('Kepada Yth.'), s: 11, sp: 10 },
       { t: penerima, s: 11 },
       { t: perusahaan, s: 11 },
-      { t: 'di tempat', s: 11 }
+      { t: Tpdf('di tempat'), s: 11 }
     ];
-    paragraf.forEach(p => {
+    paragraf.forEach((p, i) => {
       html += '<p>' + escHtml(p) + '</p>';
-      baris.push({ t: p, s: 11, sp: 10 });
+      baris.push({ t: paragrafPdf[i], s: 11, sp: 10 });
     });
     html += '<p class="dok-ttd">Hormat saya,<br><br><br><strong>' + escHtml(nama) + '</strong></p>';
-    baris.push({ t: 'Hormat saya,', s: 11, sp: 16 });
+    baris.push({ t: Tpdf('Hormat saya,'), s: 11, sp: 16 });
     baris.push({ t: nama, s: 11, b: true, sp: 42 });
     return { html, baris, nama };
   }
@@ -900,12 +948,12 @@ function initSurat() {
   document.getElementById('btn-contoh').addEventListener('click', () => {
     const contoh = {
       'surat-nama': 'Budi Santoso', 'surat-kota': 'Jakarta',
-      'surat-perusahaan': 'PT Contoh Sejahtera', 'surat-posisi': 'Staf Administrasi',
-      'surat-penerima': 'Bapak/Ibu HRD', 'surat-sumber': 'situs lowongan kerja',
-      'surat-pengalaman': 'Saya berpengalaman 3 tahun sebagai staf administrasi, terbiasa mengelola arsip, input data, dan membuat laporan harian dengan rapi dan tepat waktu.',
-      'surat-keahlian': 'Microsoft Excel, Microsoft Word, dan pengarsipan dokumen',
+      'surat-perusahaan': T('PT Contoh Sejahtera'), 'surat-posisi': T('Staf Administrasi'),
+      'surat-penerima': T('Bapak/Ibu HRD'), 'surat-sumber': T('situs lowongan kerja'),
+      'surat-pengalaman': T('Saya berpengalaman 3 tahun sebagai staf administrasi, terbiasa mengelola arsip, input data, dan membuat laporan harian dengan rapi dan tepat waktu.'),
+      'surat-keahlian': T('Microsoft Excel, Microsoft Word, dan pengarsipan dokumen'),
       'surat-telepon': '0812-3456-7890', 'surat-email': 'budi.santoso@email.com',
-      'surat-lampiran': 'CV, fotokopi KTP, ijazah, dan pas foto 3x4'
+      'surat-lampiran': T('CV, fotokopi KTP, ijazah, dan pas foto 3x4')
     };
     Object.entries(contoh).forEach(([id, v]) => { document.getElementById(id).value = v; });
     segarkan();
@@ -979,11 +1027,11 @@ function initInvoice() {
     if (alamatUsaha) baris.push({ t: alamatUsaha, s: 10, rata: 'c', sp: 2 });
     if (teleponUsaha) baris.push({ t: teleponUsaha, s: 10, rata: 'c', sp: 2 });
     baris.push({ garis: true, sp: 8 });
-    baris.push({ t: judul + (nomor ? ' ' + nomor : ''), s: 14, b: true, rata: 'c', sp: 6 });
-    baris.push({ t: (kwitansi ? 'Sudah terima dari: ' : 'Tagihan untuk: ') + pelanggan, s: 11, sp: 10 });
+    baris.push({ t: Tpdf(judul) + (nomor ? ' ' + nomor : ''), s: 14, b: true, rata: 'c', sp: 6 });
+    baris.push({ t: Tpdf(kwitansi ? 'Sudah terima dari' : 'Tagihan untuk') + ': ' + pelanggan, s: 11, sp: 10 });
     if (alamatPelanggan) baris.push({ t: alamatPelanggan, s: 11 });
-    baris.push({ t: 'Tanggal: ' + tanggal, s: 11 });
-    if (!kwitansi && jatuhTempo) baris.push({ t: 'Jatuh tempo: ' + jatuhTempo, s: 11 });
+    baris.push({ t: Tpdf('Tanggal:') + ' ' + tanggal, s: 11 });
+    if (!kwitansi && jatuhTempo) baris.push({ t: Tpdf('Jatuh tempo:') + ' ' + jatuhTempo, s: 11 });
     if (h.items.length) {
       html += '<table class="dok-tabel"><thead><tr><th>Barang/Jasa</th><th>Qty</th><th>Harga</th><th>Jumlah</th></tr></thead><tbody>' +
         h.items.map(i => '<tr><td>' + escHtml(i.nama) + '</td><td>' + i.qty + '</td><td>' +
@@ -1009,11 +1057,12 @@ function initInvoice() {
     html += '<div class="dok-total">' + ringkas.map(([k, v], i) =>
       '<div' + (i === ringkas.length - 1 || k.startsWith('Total') || k.startsWith('Jumlah') ? ' class="dok-total-akhir"' : '') +
       '><span>' + k + '</span><strong>' + rupiah(v) + '</strong></div>').join('') + '</div>';
-    ringkas.forEach(([k, v]) => baris.push({ t: k + ': ' + rupiah(v), s: 11, b: k.startsWith('Total') || k.startsWith('Jumlah') || k.startsWith('Sisa'), rata: 'r', sp: 3 }));
-    const kata = terbilang(h.total);
-    const terbilangTeks = 'Terbilang: ' + kata.charAt(0).toUpperCase() + kata.slice(1) + ' rupiah';
+    ringkas.forEach(([k, v]) => baris.push({ t: Tpdf(k) + ': ' + rupiah(v), s: 11, b: k.startsWith('Total') || k.startsWith('Jumlah') || k.startsWith('Sisa'), rata: 'r', sp: 3 }));
+    const asing = window.__bahasaAktif && window.__bahasaAktif !== 'id';
+    const kata = asing ? terbilangInggris(h.total) : terbilang(h.total);
+    const terbilangTeks = T('Terbilang:') + ' ' + kata.charAt(0).toUpperCase() + kata.slice(1) + ' rupiah';
     html += '<p class="dok-terbilang"><em>' + escHtml(terbilangTeks) + '</em></p>';
-    baris.push({ t: terbilangTeks, s: 11, sp: 12 });
+    baris.push({ t: Tpdf('Terbilang:') + ' ' + kata.charAt(0).toUpperCase() + kata.slice(1) + ' rupiah', s: 11, sp: 12 });
     if (catatan) {
       html += '<p>' + escHtml(catatan).replace(/\n/g, '<br>') + '</p>';
       catatan.split('\n').forEach((l, i) => baris.push({ t: l, s: 11, sp: i === 0 ? 8 : 0 }));
@@ -1023,21 +1072,22 @@ function initInvoice() {
     baris.push({ t: usaha, s: 11, b: true, rata: 'r', sp: 42 });
     return { html, baris, mode, nomor, total: h.total };
   }
-  tambahBaris('', 1, '');
   const segarkan = pasangPratinjauDokumen('form-invoice', bangun);
+  tambahBaris('', 1, '');
+  segarkan();
   document.getElementById('btn-tambah-item').addEventListener('click', () => { tambahBaris('', 1, ''); segarkan(); });
   document.getElementById('btn-contoh').addEventListener('click', () => {
     const contoh = {
-      'inv-usaha': 'Toko Contoh Berkah', 'inv-alamat-usaha': 'Jl. Contoh No. 1, Jakarta',
+      'inv-usaha': T('Toko Contoh Berkah'), 'inv-alamat-usaha': T('Jl. Contoh No. 1, Jakarta'),
       'inv-telepon-usaha': '0812-3456-7890', 'inv-nomor': 'INV-001',
-      'inv-pelanggan': 'Budi Santoso', 'inv-alamat-pelanggan': 'Jl. Pelanggan No. 2, Jakarta',
+      'inv-pelanggan': 'Budi Santoso', 'inv-alamat-pelanggan': T('Jl. Pelanggan No. 2, Jakarta'),
       'inv-diskon': '0', 'inv-pajak': '0', 'inv-ongkir': '10000', 'inv-dibayar': '0',
-      'inv-catatan': 'Pembayaran via transfer BCA 1234567890 a.n. Toko Contoh Berkah. Terima kasih.'
+      'inv-catatan': T('Pembayaran via transfer BCA 1234567890 a.n. Toko Contoh Berkah. Terima kasih.')
     };
     Object.entries(contoh).forEach(([id, v]) => { document.getElementById(id).value = v; });
     wadahItem.innerHTML = '';
-    tambahBaris('Kaos polos', 2, 75000);
-    tambahBaris('Sablon logo', 2, 25000);
+    tambahBaris(T('Kaos polos'), 2, 75000);
+    tambahBaris(T('Sablon logo'), 2, 25000);
     segarkan();
     status(st, 'info', 'Contoh terisi. Ganti dengan data usaha kamu sendiri sebelum mengunduh.');
   });
