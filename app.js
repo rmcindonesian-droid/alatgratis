@@ -1109,6 +1109,12 @@ function initInvoice() {
    Banner/native Adsterra tetap langsung karena terkandung di iframe slot. */
 let iklanOverlayDimuat = false;
 function muatIklanOverlay() {
+  /* DIMATIKAN 2027-01-02: in-page push Monetag 12561413 + Adcash 12595906
+     menayangkan iklan judi "PERINGATAN JACKPOT 777" tombol X membuka situs judi
+     di kompres-foto.html. Format ini mati sampai blokir kategori judi/pinjol/
+     crypto/dating terbukti di dashboard kedua jaringan. Banner/native
+     Adsterra di slot berlabel tetap jalan. */
+  return;
   if (iklanOverlayDimuat) return;
   iklanOverlayDimuat = true;
   [['12561413', 'https://nap5k.com/tag.min.js']].forEach(([zone, src]) => {
